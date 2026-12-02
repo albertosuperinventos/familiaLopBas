@@ -2498,7 +2498,7 @@ window.awEmpezar=async()=>{
   if(pos&&d.dist0<=dest.radio)return showToast((yo?'Ya estás':d.nombre+' ya está')+' en '+dest.nombre);
   const r=await db.ref(ubBase()+'/aware').push(d);AW.punto=null;AW.quien=null;
   if(yo){AW.mio=r.key;awSeguir();}
-  showToast(yo?'🛡️ Trayecto a '+dest.nombre+' compartido con los padres':'🛡️ Esperando a '+d.nombre+' en '+dest.nombre);
+  showToast('🛡️ '+(yo?'Debes llegar':d.nombre+' debe llegar')+' a '+dest.nombre+' a las '+awHora(eta));
 };
 window.awCancelar=async k=>{
   const x=AW.activos[k];if(!x)return;
@@ -2517,7 +2517,7 @@ function awTarjetas(){
     const pct=p&&x.dist0?Math.max(0,Math.min(100,Math.round((1-falta/x.dist0)*100))):null;
     const tarde=Date.now()>x.eta;const mio=x.uid===currentUser.uid;const puede=mio||x.creadoPor===currentUser.uid;
     h+=`<div style="margin:0 16px 10px;padding:12px;border-radius:14px;background:var(--bg2);border:1px solid ${tarde?'#f59e0b':'var(--border)'}">
-      <div style="display:flex;justify-content:space-between;gap:8px;font-weight:700"><span>🛡️ ${mio?'Tú':ubEsc(x.nombre)} → ${ubEsc(x.destino.nombre)}</span><span style="font-size:12px;color:${tarde?'#b45309':'var(--text3)'}">${tarde?'⚠️ ':''}prevista ${awHora(x.eta)}</span></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;font-weight:700"><span>🛡️ ${mio?'Tú':ubEsc(x.nombre)} → ${ubEsc(x.destino.nombre)}</span><span style="font-size:12px;color:${tarde?'#b45309':'var(--text3)'}">${tarde?'⚠️ debía llegar':'llegada'} a las ${awHora(x.eta)}</span></div>
       <div style="height:8px;border-radius:6px;background:var(--bg3);margin:10px 0 6px;overflow:hidden"><div style="height:100%;width:${pct||0}%;background:${tarde?'#f59e0b':'#22c55e'}"></div></div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text3)"><span>${pct!=null?pct+' % · faltan '+awKm(falta):'Esperando ubicación…'}${p?' · '+ubHace(p.ts):''}</span>
       <span style="display:flex;gap:6px"><button class="chip" onclick="awVer('${k}')">🗺️ Ver</button>${puede?`<button class="chip" onclick="awCancelar('${k}')">Cancelar</button>`:''}</span></div></div>`;}
@@ -2531,7 +2531,7 @@ function awPintarMapa(){
     const d=x.destino;
     L.circle([d.lat,d.lng],{radius:d.radio||150,color:'#22c55e',weight:2,dashArray:'6 6',fillOpacity:.08,interactive:false}).addTo(AW.capa);
     L.marker([d.lat,d.lng],{icon:L.divIcon({className:'',iconSize:[28,28],iconAnchor:[14,14],html:'<div style="font-size:22px">🏁</div>'})})
-      .bindPopup('<b>'+ubEsc(x.nombre)+' → '+ubEsc(d.nombre)+'</b><br>Prevista '+awHora(x.eta)).addTo(AW.capa);
+      .bindPopup('<b>'+ubEsc(x.nombre)+' debe llegar a '+ubEsc(d.nombre)+'</b><br>a las '+awHora(x.eta)).addTo(AW.capa);
     const p=awPos(x);if(p)L.polyline([[p.lat,p.lng],[d.lat,d.lng]],{color:'#22c55e',weight:2,dashArray:'4 8',interactive:false}).addTo(AW.capa);
   }
 }
