@@ -1051,12 +1051,21 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
       <label>Categoría</label>
       <select id="gasto-categoria" onchange="actualizarSelectorAsignacion()">
         <option value="supermercado">🛒 Supermercado</option><option value="restaurante">🍽️ Restaurante</option>
-        <option value="luz">💡 Luz</option><option value="agua">💧 Agua</option><option value="gas">🔥 Gas</option>
+        <option value="casa">🏠 Casa</option>
         <option value="telefono">📱 Teléfono/Internet</option><option value="ropa">👕 Ropa</option>
         <option value="colegio">🎒 Colegio</option><option value="medico">🏥 Médico/Farmacia</option>
         <option value="ocio">🎭 Ocio</option><option value="transporte">🚌 Transporte</option>
         <option value="vehiculo">🚗 Vehículo</option><option value="otto">🐾 Otto</option>
         <option value="otro">📦 Otro</option>
+      </select>
+    </div>
+    <!-- Tipo de gasto de casa -->
+    <div class="fg" id="gasto-casa-tipo-group" style="display:none">
+      <label>Tipo</label>
+      <select id="gasto-casa-tipo">
+        <option value="seguro">🛡️ Seguro</option><option value="agua">💧 Agua</option><option value="luz">💡 Luz</option>
+        <option value="gas">🔥 Gas</option><option value="ibi">🏛️ IBI</option><option value="comunidad">🏘️ Comunidad</option>
+        <option value="varios">📦 Varios</option>
       </select>
     </div>
     <!-- Selector vehículo (aparece si categoría = vehiculo) -->
@@ -1069,7 +1078,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
       <label>Tipo</label>
       <select id="gasto-vh-tipo" onchange="actualizarLitrosGasto()">
         <option value="gasolina">⛽ Gasolina</option><option value="averia">🔧 Avería</option>
-        <option value="seguro">🛡️ Seguro</option><option value="itv">🔍 ITV</option><option value="otro">📦 Otro</option>
+        <option value="seguro">🛡️ Seguro</option><option value="itv">🔍 ITV</option><option value="impuesto">🏛️ Impuesto (sello)</option><option value="otro">📦 Otro</option>
       </select>
     </div>
     <div class="fg" id="gasto-vh-litros-group" style="display:none">
@@ -1148,7 +1157,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
     <div class="fg"><label>Tipo</label>
       <select id="vhg-tipo" onchange="document.getElementById('vhg-litros-group').style.display=this.value==='gasolina'?'block':'none'">
         <option value="gasolina">⛽ Gasolina</option><option value="averia">🔧 Avería</option>
-        <option value="seguro">🛡️ Seguro</option><option value="itv">🔍 ITV</option><option value="otro">📦 Otro</option>
+        <option value="seguro">🛡️ Seguro</option><option value="itv">🔍 ITV</option><option value="impuesto">🏛️ Impuesto (sello)</option><option value="otro">📦 Otro</option>
       </select>
     </div>
     <div class="fr">
@@ -1173,7 +1182,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
     <div class="fg"><label>Tipo</label>
       <select id="asig-tipo" onchange="document.getElementById('asig-litros-group').style.display=this.value==='gasolina'?'block':'none'">
         <option value="gasolina">⛽ Gasolina</option><option value="averia">🔧 Avería</option>
-        <option value="seguro">🛡️ Seguro</option><option value="itv">🔍 ITV</option><option value="otro">📦 Otro</option>
+        <option value="seguro">🛡️ Seguro</option><option value="itv">🔍 ITV</option><option value="impuesto">🏛️ Impuesto (sello)</option><option value="otro">📦 Otro</option>
       </select>
     </div>
     <div class="fr">
@@ -1662,6 +1671,7 @@ async function cargarHome(){
     suscribirListasGuardadas();suscribirNotas();
     suscribirPersonal();
     migrarEnlaceGastos().catch(e=>console.warn('Migración gastos:',e));
+    migrarCasa().catch(e=>console.warn('Migración Casa:',e));
     if(ud.role==='hijo')document.querySelectorAll('.module-badge.padres').forEach(b=>b.closest('.module-card').style.opacity='.5');
     // Actualizar botón dark mode
     const t=localStorage.getItem('flb-theme')||'light';
@@ -2336,7 +2346,10 @@ window.cambiarMesGastos=dir=>{
     renderGastos(delMes,todos);
   });
 };
-const CAT_IC={supermercado:'🛒',restaurante:'🍽️',luz:'💡',agua:'💧',gas:'🔥',telefono:'📱',ropa:'👕',colegio:'🎒',medico:'🏥',ocio:'🎭',transporte:'🚌',vehiculo:'🚗',otto:'🐾',otro:'📦'};
+const CASA_TIPOS={seguro:'🛡️ Seguro',agua:'💧 Agua',luz:'💡 Luz',gas:'🔥 Gas',ibi:'🏛️ IBI',comunidad:'🏘️ Comunidad',varios:'📦 Varios'};
+const casaEmo=t=>(CASA_TIPOS[t]||'🏠').split(' ')[0];
+let filtroGCasa='todos';
+const CAT_IC={supermercado:'🛒',restaurante:'🍽️',casa:'🏠',luz:'💡',agua:'💧',gas:'🔥',telefono:'📱',ropa:'👕',colegio:'🎒',medico:'🏥',ocio:'🎭',transporte:'🚌',vehiculo:'🚗',otto:'🐾',otro:'📦'};
 function suscribirGastos(){
   if(!lVhCache)lVhCache=db.ref('familias/'+familiaData.id+'/vehiculos').on('value',snap=>{
     vhCache=snap.val()||{};
@@ -2388,8 +2401,9 @@ function nombreVhGasto(g){
 function rerenderGastos(){if(gastosUlt)renderGastos(gastosUlt.entries,gastosUlt.todos);}
 window.filtrarGastosCat=c=>{
   filtroGCat=(filtroGCat===c&&c!=='todas')?'todas':c;
-  filtroGVh='todos';rerenderGastos();
+  filtroGVh='todos';filtroGCasa='todos';rerenderGastos();
 };
+window.filtrarGastosCasa=t=>{filtroGCasa=t;rerenderGastos();};
 window.filtrarGastosVh=v=>{filtroGVh=v;rerenderGastos();};
 function renderFiltrosGastos(entries,cats){
   const box=T('gastos-filtros');if(!box)return;
@@ -2409,6 +2423,17 @@ function renderFiltrosGastos(entries,cats){
       }).join('')+
       (sinAsig?`<button class="chip${filtroGVh==='none'?' active':''}" onclick="filtrarGastosVh('none')">Sin asignar</button>`:'')+`</div>`;
   }
+  if(filtroGCat==='casa'){
+    html+=`<div class="gf-row sub"><button class="chip${filtroGCasa==='todos'?' active':''}" onclick="filtrarGastosCasa('todos')">Todos</button>`+
+      Object.entries(CASA_TIPOS).map(([k,l])=>`<button class="chip${filtroGCasa===k?' active':''}" onclick="filtrarGastosCasa('${k}')">${l}</button>`).join('')+`</div>`;
+    // Último pago de cada tipo (de todos los meses)
+    const ult={};Object.values((gastosUlt&&gastosUlt.todos)||{}).forEach(g=>{
+      if(g.categoria!=='casa')return;const t=g.casaTipo||'varios';
+      if(!ult[t]||(g.fecha||'')>(ult[t].fecha||''))ult[t]=g;});
+    const filas=Object.keys(CASA_TIPOS).filter(k=>ult[k]).map(k=>{const g=ult[k];
+      return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--border);font-size:13px"><span>${CASA_TIPOS[k]}</span><span style="color:var(--text2)">${(g.fecha||'').split('-').reverse().join('/')} · <b style="color:var(--text)">${fmtE(g.importe)}</b></span></div>`;}).join('');
+    if(filas)html+=`<div style="margin:4px 16px 0;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:14px"><div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px">Último pago</div>${filas}</div>`;
+  }
   box.innerHTML=html;
 }
 function renderGastos(entries,todos){
@@ -2424,6 +2449,7 @@ function renderGastos(entries,todos){
   let filtradas=entries;
   if(filtroGCat!=='todas')filtradas=filtradas.filter(([,g])=>(g.categoria||'otro')===filtroGCat);
   if(filtroGCat==='vehiculo'&&filtroGVh!=='todos')filtradas=filtradas.filter(([,g])=>filtroGVh==='none'?!g.vehiculoId:g.vehiculoId===filtroGVh);
+  if(filtroGCat==='casa'&&filtroGCasa!=='todos')filtradas=filtradas.filter(([,g])=>(g.casaTipo||'varios')===filtroGCasa);
   const hdr=T('gastos-mov-header');
   if(hdr){
     if(filtroGCat==='todas')hdr.textContent='Movimientos';
@@ -2432,6 +2458,7 @@ function renderGastos(entries,todos){
       let etq=(CAT_IC[filtroGCat]||'📦')+' '+filtroGCat;
       if(filtroGCat==='vehiculo'&&filtroGVh==='none')etq='🚗 Sin asignar';
       else if(filtroGCat==='vehiculo'&&filtroGVh!=='todos')etq='🚗 '+(vhCache[filtroGVh]?vhNom(vhCache[filtroGVh]):'Vehículo');
+      else if(filtroGCat==='casa'&&filtroGCasa!=='todos')etq='🏠 '+CASA_TIPOS[filtroGCasa];
       hdr.textContent=`Movimientos · ${etq} · ${fmtE(totF)}`;
     }
   }
@@ -2447,7 +2474,9 @@ function renderGastos(entries,todos){
     const vn=esVh?nombreVhGasto(g):'';
     const tagVh=vn&&!(g.nota||'').includes(vn)?' · 🚗 '+vn:'';
     const sinAsig=esVh&&!g.vehiculoId;
-    return `<div class="item-card"><div style="width:40px;height:40px;border-radius:12px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${CAT_IC[g.categoria]||'📦'}</div><div style="flex:1;min-width:0"><div style="font-weight:500">${g.nota||g.categoria||'Gasto'}</div><div style="font-size:11px;color:var(--text3)">${g.fecha||''} · ${g.autor||''}${tagVh}</div>${sinAsig?`<button class="btn-asignar" onclick="abrirAsignarVh('${id}')">Asignar vehículo</button>`:''}</div>${g.fotoUrl?`<img src="${g.fotoUrl}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;cursor:pointer;flex-shrink:0" onclick="window.open('${g.fotoUrl}','_blank')">`:''}  <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;margin-left:8px;flex-shrink:0">${fmtE(g.importe)}</div><div onclick="borrarGasto('${id}')" style="color:var(--text3);cursor:pointer;font-size:20px;padding:4px">×</div></div>`;
+    const icG=g.categoria==='casa'?casaEmo(g.casaTipo):(CAT_IC[g.categoria]||'📦');
+    const tagCasa=g.categoria==='casa'?' · 🏠 '+(CASA_TIPOS[g.casaTipo]||'Varios').split(' ').slice(1).join(' '):'';
+    return `<div class="item-card"><div style="width:40px;height:40px;border-radius:12px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${icG}</div><div style="flex:1;min-width:0"><div style="font-weight:500">${g.nota||g.categoria||'Gasto'}</div><div style="font-size:11px;color:var(--text3)">${g.fecha||''} · ${g.autor||''}${tagVh}${tagCasa}</div>${sinAsig?`<button class="btn-asignar" onclick="abrirAsignarVh('${id}')">Asignar vehículo</button>`:''}</div>${g.fotoUrl?`<img src="${g.fotoUrl}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;cursor:pointer;flex-shrink:0" onclick="window.open('${g.fotoUrl}','_blank')">`:''}  <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;margin-left:8px;flex-shrink:0">${fmtE(g.importe)}</div><div onclick="borrarGasto('${id}')" style="color:var(--text3);cursor:pointer;font-size:20px;padding:4px">×</div></div>`;
   }).join('');
 }
 window.abrirModalGasto=async()=>{
@@ -2471,6 +2500,7 @@ window.actualizarSelectorAsignacion=async()=>{
   T('gasto-vh-tipo-group').style.display=cat==='vehiculo'?'block':'none';
   T('gasto-vh-km-group').style.display=cat==='vehiculo'?'block':'none';
   T('gasto-otto-group').style.display=cat==='otto'?'block':'none';
+  T('gasto-casa-tipo-group').style.display=cat==='casa'?'block':'none';
   actualizarLitrosGasto();
   // Cargar vehículos si se selecciona categoría vehículo
   if(cat==='vehiculo'&&familiaData){
@@ -2514,6 +2544,7 @@ window.guardarGasto=async()=>{
       gasto.vhGastoId='vhg_'+ts;
     }
     if(cat==='otto')gasto.ottoId='o_'+ts;
+    if(cat==='casa')gasto.casaTipo=T('gasto-casa-tipo').value;
     // Guardar en gastos generales
     await db.ref('familias/'+familiaData.id+'/gastos/g_'+ts).set(gasto);
     // Si es vehículo, sincronizar con módulo vehículos (enlazado)
@@ -2632,6 +2663,7 @@ Responde SOLO con JSON válido sin backticks ni caracteres especiales en los tex
     }
     if(resultado.importe) T('gasto-importe').value=resultado.importe;
     if(resultado.fecha&&resultado.fecha!=='null') T('gasto-fecha').value=resultado.fecha;
+    if(['luz','agua','gas'].includes(resultado.categoria)){T('gasto-casa-tipo').value=resultado.categoria;resultado.categoria='casa';}
     if(resultado.categoria){
       T('gasto-categoria').value=resultado.categoria;
       actualizarSelectorAsignacion();
@@ -2723,6 +2755,16 @@ window.guardarAsignacionVh=async()=>{
   }catch(err){hideLoading();showToast('Error: '+err.message);}
 };
 
+// ── MIGRACIÓN ÚNICA: luz/agua/gas pasan a Casa con su tipo ──
+async function migrarCasa(){
+  const fid=familiaData.id;
+  if(await dbG('familias/'+fid+'/migraciones/casaV1'))return;
+  const G=await dbG('familias/'+fid+'/gastos')||{},up={};let n=0;
+  Object.entries(G).forEach(([id,g])=>{if(g&&['luz','agua','gas'].includes(g.categoria)){up['gastos/'+id+'/categoria']='casa';up['gastos/'+id+'/casaTipo']=g.categoria;n++;}});
+  up['migraciones/casaV1']=Date.now();
+  await db.ref('familias/'+fid).update(up);
+  if(n)console.log('Migración Casa: '+n+' gastos convertidos');
+}
 // ── MIGRACIÓN ÚNICA: enlazar gastos antiguos con Vehículos y Otto ──
 async function migrarEnlaceGastos(){
   const fid=familiaData.id;
@@ -2913,7 +2955,7 @@ function suscribirVehiculos(){
   lVehiculos=db.ref('familias/'+familiaData.id+'/vehiculos').on('value',snap=>renderVehiculos(snap.val()||{}));
 }
 const VH_TIPO_IC={gasolina:'⛽',averia:'🔧',seguro:'🛡️',itv:'🔍',otro:'📦'};
-const VH_TIPO_LB={gasolina:'Gasolina',averia:'Avería',seguro:'Seguro',itv:'ITV',otro:'Otro'};
+const VH_TIPO_LB={gasolina:'Gasolina',averia:'Avería',seguro:'Seguro',itv:'ITV',impuesto:'Impuesto (sello)',otro:'Otro'};
 window.toggleGastosVh=id=>{vhAbiertos.has(id)?vhAbiertos.delete(id):vhAbiertos.add(id);if(vhUlt)renderVehiculos(vhUlt);};
 function htmlGastosVh(vid,v){
   const gs=Object.entries(v.gastos||{}).sort((a,b)=>(b[1].fecha||'').localeCompare(a[1].fecha||'')||((b[1].ts||0)-(a[1].ts||0)));
@@ -3020,7 +3062,7 @@ window.guardarGastoVehiculo=async()=>{
     // Sincronizar con gastos generales
     const vhSnap=await dbG('familias/'+familiaData.id+'/vehiculos/'+vhSel);
     const vhNombre=vhSnap?(vhSnap.marca||'')+(vhSnap.modelo?' '+vhSnap.modelo:''):'';
-    const tipoLabel={gasolina:'⛽ Gasolina',averia:'🔧 Avería',seguro:'🛡️ Seguro',itv:'🔍 ITV',otro:'📦 Otro'}[tipo]||tipo;
+    const tipoLabel={gasolina:'⛽ Gasolina',averia:'🔧 Avería',seguro:'🛡️ Seguro',itv:'🔍 ITV',impuesto:'🏛️ Impuesto (sello)',otro:'📦 Otro'}[tipo]||tipo;
     await db.ref('familias/'+familiaData.id+'/gastos/g_vh_'+ts).set({
       importe:parseFloat(imp),categoria:'vehiculo',fecha,
       nota:tipoLabel+(vhNombre?' — '+vhNombre:'')+(nota?' ('+nota+')':''),
@@ -3994,8 +4036,8 @@ auth.onAuthStateChanged(async user=>{
 const SEP=' › ';
 const MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
 const MESES_C=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-const CATS={supermercado:'🛒 Supermercado',restaurante:'🍽️ Restaurante',luz:'💡 Luz',agua:'💧 Agua',gas:'🔥 Gas',telefono:'📱 Teléfono/Internet',ropa:'👕 Ropa',colegio:'🎒 Colegio',medico:'🏥 Médico/Farmacia',ocio:'🎭 Ocio',transporte:'🚌 Transporte',vehiculo:'🚗 Vehículo',otto:'🐾 Otto',otro:'📦 Otro'};
-const VH_TIPOS={gasolina:'⛽ Gasolina',averia:'🔧 Avería',seguro:'🛡️ Seguro',itv:'🔍 ITV',otro:'📦 Otro'};
+const CATS={supermercado:'🛒 Supermercado',restaurante:'🍽️ Restaurante',casa:'🏠 Casa',telefono:'📱 Teléfono/Internet',ropa:'👕 Ropa',colegio:'🎒 Colegio',medico:'🏥 Médico/Farmacia',ocio:'🎭 Ocio',transporte:'🚌 Transporte',vehiculo:'🚗 Vehículo',otto:'🐾 Otto',otro:'📦 Otro'};
+const VH_TIPOS={gasolina:'⛽ Gasolina',averia:'🔧 Avería',seguro:'🛡️ Seguro',itv:'🔍 ITV',impuesto:'🏛️ Impuesto (sello)',otro:'📦 Otro'};
 const OTTO_TIPOS={vacuna:'💉 Vacuna',revision:'🩺 Revisión',compra:'🛍️ Compra/Pienso',medicacion:'💊 Medicación',otro:'📦 Otro'};
 
 // Reglas por defecto: solo empresas (los nombres de personas vienen de tus reglas importadas o del contrato)
@@ -4263,6 +4305,7 @@ const ICO={
   transporte:['#e0e7ff','#4338ca','<rect x="5" y="3" width="14" height="14" rx="2"/><path d="M5 11h14M8 21l1-4M16 21l-1-4"/>'],
   vehiculo:['#ffedd5','#c2410c','<path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M3 21h13"/><path d="M15 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/>'],
   otto:['#fef3c7','#b45309','<circle cx="12" cy="15" r="4"/><circle cx="6" cy="9" r="2"/><circle cx="18" cy="9" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/>'],
+  casa:['#e0f2fe','#0369a1','<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'],
   otro:['#e8ecf4','#475569','<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M4 11h16M9 4h6"/>'],
   ingreso:['#dcfce7','#15803d','<path d="M12 5v14M5 12l7 7 7-7"/>'],
   tienda:['#fef3c7','#b45309','<path d="M3 10l2-6h14l2 6"/><path d="M4 10v10h16V10"/><path d="M10 20v-6h4v6"/>'],
@@ -4272,7 +4315,8 @@ const ICO={
   comunidad:['#e8ecf4','#334155','<path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-6h6v6"/>']
 };
 const ico=(k,sq)=>{const [bg,st,p]=ICO[k]||ICO.otro;return `<span class="fin-ico${sq?' sq':''}" style="background:${bg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${st}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></span>`;};
-const movIcon=m=>tienda3(m)!==null?'tienda':m.imp>0?'ingreso':catFromTag(m);
+const CASA_ICO={luz:'luz',agua:'agua',gas:'gas',seguro:'seguro',ibi:'impuesto',comunidad:'comunidad',varios:'casa'};
+const movIcon=m=>{if(tienda3(m)!==null)return 'tienda';if(m.imp>0)return 'ingreso';const c=catFromTag(m);return c==='casa'?(CASA_ICO[casaTipo(m)]||'casa'):c;};
 const DONUT=['#5eead4','#ffffff','#f59e0b','#f472b6','#94a3b8'];
 const capi=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const diaLargo=f=>{const d=new Date(f+'T12:00:00'),o={weekday:'long',day:'numeric',month:'long'};if(f.slice(0,4)!==String(new Date().getFullYear()))o.year='numeric';return capi(d.toLocaleDateString('es-ES',o));};
@@ -4376,7 +4420,8 @@ function bEtiq(P){
 function catFromTag(m){
   const e=m.etiqueta,p0=e.split(SEP)[0],s=norm(m.sub+' '+m.cat);
   if(p0==='Combustible'||p0==='Vehículos'||e==='Seguros › Vehículos')return 'vehiculo';
-  if(e.startsWith('Suministros › Luz'))return 'luz';if(e.startsWith('Suministros › Agua'))return 'agua';if(e.startsWith('Suministros › Gas'))return 'gas';
+  if(/AYUNTAMIENTO/.test(norm(e))&&/VEHICULO|CIRCULACION|IVTM/.test(m.txt||''))return 'vehiculo';
+  if(casaTipo(m))return 'casa';
   if(p0==='Telefonía')return 'telefono';if(p0==='Extraescolares')return 'colegio';
   const pn=norm(p0);if(/^OCIO/.test(pn))return 'ocio';if(/^(RESTAURANTE|CAFETERIA)/.test(pn))return 'restaurante';if(/^(SUPERMERCADO|ALIMENTACION|COMPRA)/.test(pn))return 'supermercado';
   if(/^ROPA/.test(pn))return 'ropa';if(/^(COLEGIO|EDUCACION)/.test(pn))return 'colegio';if(/^(MEDICO|SALUD|FARMACIA)/.test(pn))return 'medico';if(/^TRANSPORTE/.test(pn))return 'transporte';if(/^(OTTO|MASCOTA)/.test(pn))return 'otto';
@@ -4384,10 +4429,21 @@ function catFromTag(m){
   if(/DENTISTA|MEDICO|FARMACIA|OPTICA/.test(s))return 'medico';if(/MASCOTA|VETERINAR/.test(s))return 'otto';
   if(/GASOLINA|VEHICULO/.test(s))return 'vehiculo';if(/TRANSPORTE|PARKING|BILLETE|TAXI|PEAJE/.test(s))return 'transporte';
   if(/EDUCACION|EXTRAESCOLAR/.test(s))return 'colegio';if(/CINE|OCIO|LOTERIA|HOTEL|DEPORTE|VIAJE|ESPECTACULO|LIBROS/.test(s))return 'ocio';
-  if(/AGUA/.test(s))return 'agua';if(/TELEFONO/.test(s))return 'telefono';if(/LUZ/.test(s))return 'luz';
+  if(/TELEFONO/.test(s))return 'telefono';
   return 'otro';
 }
-function vhTipo(m){if(m.etiqueta==='Combustible'||norm(m.sub)==='GASOLINA Y COMBUSTIBLE')return 'gasolina';if(m.etiqueta==='Seguros › Vehículos')return 'seguro';if(/ITV/.test(m.txt))return 'itv';if(m.etiqueta.startsWith('Vehículos'))return 'averia';return 'otro';}
+// Tipo de gasto de casa a partir de la etiqueta del banco ('' si no es de casa)
+function casaTipo(m){
+  const e=m.etiqueta,ne=norm(e),s=norm(m.sub+' '+m.cat);
+  if(e.startsWith('Suministros › Luz'))return 'luz';if(e.startsWith('Suministros › Agua'))return 'agua';if(e.startsWith('Suministros › Gas'))return 'gas';
+  if(/^SEGUROS/.test(ne)&&/CASA|HOGAR|VIVIENDA/.test(ne))return 'seguro';
+  if(/COMUNIDAD/.test(ne))return 'comunidad';
+  if(/AYUNTAMIENTO|IBI/.test(ne)&&!/VEHICULO|CIRCULACION|IVTM/.test(m.txt||''))return 'ibi';
+  if(/^(CASA|HOGAR)/.test(ne))return 'varios';
+  if(/AGUA/.test(s))return 'agua';if(/LUZ|ELECTRICIDAD/.test(s))return 'luz';
+  return '';
+}
+function vhTipo(m){if(m.etiqueta==='Combustible'||norm(m.sub)==='GASOLINA Y COMBUSTIBLE')return 'gasolina';if(m.etiqueta==='Seguros › Vehículos')return 'seguro';if(/ITV/.test(m.txt))return 'itv';if(/AYUNTAMIENTO/.test(norm(m.etiqueta))||/CIRCULACION|IVTM/.test(m.txt||''))return 'impuesto';if(m.etiqueta.startsWith('Vehículos'))return 'averia';return 'otro';}
 function nameOk(m,g){const n=norm(g.nota||'');if(!n)return false;const toks=norm(m.comercio).split(/[^A-Z0-9]+/).filter(t=>t.length>=3);
   return toks.some(t=>n.includes(t))||n.split(/[^A-Z0-9]+/).filter(t=>t.length>=4).some(t=>m.txt.includes(t));}
 async function loadGastos(force){
@@ -4444,6 +4500,7 @@ async function bConc(P){
      <div class="fin-row" style="margin:6px 0 0"><select class="fin-in fin-cat">${Object.entries(CATS).map(([k,l])=>`<option value="${k}" ${k===cat?'selected':''}>${l}</option>`).join('')}</select>
      <select class="fin-in fin-vh ${cat==='vehiculo'?'':'fin-hidden'}">${vhOpts(vsel)}</select>
      <select class="fin-in fin-vht ${cat==='vehiculo'?'':'fin-hidden'}">${Object.entries(VH_TIPOS).map(([k,l])=>`<option value="${k}" ${k===vhTipo(m)?'selected':''}>${l}</option>`).join('')}</select>
+     <select class="fin-in fin-ct ${cat==='casa'?'':'fin-hidden'}">${Object.entries(CASA_TIPOS).map(([k,l])=>`<option value="${k}" ${k===(casaTipo(m)||'varios')?'selected':''}>${l}</option>`).join('')}</select>
      <select class="fin-in fin-ot ${cat==='otto'?'':'fin-hidden'}">${Object.entries(OTTO_TIPOS).map(([k,l])=>`<option value="${k}" ${k==='otro'?'selected':''}>${l}</option>`).join('')}</select>
      <button class="fin-btn sm" data-ign="${m.key}">Ignorar</button></div></div><div class="fi-imp fin-neg">${eur(m.imp)}</div></li>`;}).join('')}</ul>
      ${R.nuevos.length>300?'<div class="fin-mut" style="font-size:12px">Se muestran 300. Crea estos y aparecerán los siguientes.</div>':''}`:'<div class="fin-mut" style="font-size:13px">Todo lo del banco está en Gastos 👍</div>'}</div>
@@ -4467,6 +4524,7 @@ async function crearGastos(){
         if(vhId){const v=F.vh[vhId]||{};g.vehiculoId=vhId;g.vehiculoNombre=vhNom(v);g.vhGastoId='vhg_'+ts;
           up[fp+'/vehiculos/'+vhId+'/gastos/vhg_'+ts]={tipo:li.querySelector('.fin-vht').value,importe:imp,fecha:m.fecha,litros:null,km:null,nota:m.comercio,ts,gastoId:gid};
           pref['vhPref/'+safeKey(m.comercio)]=vhId;}}
+      if(cat==='casa')g.casaTipo=li.querySelector('.fin-ct').value;
       if(cat==='otto'){g.ottoId='o_'+ts;up[fp+'/otto/o_'+ts]={tipo:li.querySelector('.fin-ot').value,descripcion:m.comercio,fecha:m.fecha,importe:imp,autor,ts,gastoId:gid};}
       up[fp+'/gastos/'+gid]=g;cu['conc/'+m.key]={g:gid,n:1};
     });
@@ -4566,7 +4624,7 @@ $('fin-bpane').addEventListener('change',e=>{
   if(id==='fin-x'){F.filt.x=t.checked;renderB();return;}
   if(id==='fin-per'){F.filt.per=t.value;if(t.value!=='rango'){F.filt.d=F.filt.h='';}F.shown=200;renderB();return;}
   if(id==='fin-concdesde'&&t.value){fref('cfg/concDesde').set(t.value);return;}
-  if(t.classList.contains('fin-cat')){const li=t.closest('[data-nuevo]');li.querySelector('.fin-vh').classList.toggle('fin-hidden',t.value!=='vehiculo');li.querySelector('.fin-vht').classList.toggle('fin-hidden',t.value!=='vehiculo');li.querySelector('.fin-ot').classList.toggle('fin-hidden',t.value!=='otto');return;}
+  if(t.classList.contains('fin-cat')){const li=t.closest('[data-nuevo]');li.querySelector('.fin-vh').classList.toggle('fin-hidden',t.value!=='vehiculo');li.querySelector('.fin-vht').classList.toggle('fin-hidden',t.value!=='vehiculo');li.querySelector('.fin-ot').classList.toggle('fin-hidden',t.value!=='otto');li.querySelector('.fin-ct').classList.toggle('fin-hidden',t.value!=='casa');return;}
   const tr=t.closest('tr[data-ri]');if(tr&&t.dataset.k){const R=userRules(),r=R[+tr.dataset.ri],k=t.dataset.k;
     if(k==='x')r.x=t.checked;else if(k==='min'||k==='max')r[k]=t.value===''?'':+t.value;else if(k==='e')r.e=fixTag(t.value);else r[k]=t.value;saveRules(R);}
 });
@@ -5158,7 +5216,7 @@ guardarPreciosOCR=async function(productos,establecimiento,fecha,categoria){
   await _gp.apply(this,arguments);
   try{
     const ps=(productos||[]).filter(p=>p&&p.nombre&&norm(p.nombre)!==norm(establecimiento));
-    if(categoria==='supermercado'||(ps.length>=3&&!['vehiculo','restaurante','luz','agua','gas','telefono'].includes(categoria))){
+    if(categoria==='supermercado'||(ps.length>=3&&!['vehiculo','restaurante','casa','luz','agua','gas','telefono'].includes(categoria))){
       if(ps.length){await cargarCestaN();await abrirTicket(ps,establecimiento,fecha);}
     }
   }catch(e){console.error('despensa ticket',e);}
