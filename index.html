@@ -2150,7 +2150,7 @@ window.filtrarTareas=f=>{
 };
 
 // ── UBICACIÓN FAMILIAR (OwnTracks → Raspberry → Firebase) ──
-const UB={map:null,leaf:null,tab:'mapa',actual:{},zonas:{},nombres:{},marcas:{},capaZonas:null,capaHist:null,lAct:null,lZon:null,modoZona:false,tmpCirc:null,timer:null};
+const UB={map:null,leaf:null,tab:'mapa',actual:{},zonas:{},nombres:{},marcas:{},halos:{},capaZonas:null,capaHalo:null,capaHist:null,lAct:null,lZon:null,modoZona:false,tmpCirc:null,timer:null};
 function ubCargarLeaflet(){
   if(UB.leaf)return UB.leaf;
   UB.leaf=new Promise((res,rej)=>{
@@ -2171,11 +2171,27 @@ function ubHace(ts){
   if(m<1)return 'ahora';if(m<60)return 'hace '+m+' min';const h=Math.floor(m/60);
   if(h<24)return 'hace '+h+' h';return new Date(ts).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 }
+function ubEstado(it){
+  if(!it||!it.ts)return {c:'#9ca3af',t:'sin datos',k:'r'};
+  const m=(Date.now()-it.ts)/60000;
+  if(m<=30)return {c:'#22c55e',t:'actualizado',k:'v'};
+  if(m<=24*60)return {c:'#f59e0b',t:'sin moverse',k:'a'};
+  return {c:'#dc2626',t:'sin señal',k:'r'};
+}
+function ubVel(it){return it&&it.vel>3&&Date.now()-it.ts<10*60000?'🚗 '+Math.round(it.vel)+' km/h':'';}
+function ubDistMi(it){
+  const yo=UB.actual[currentUser&&currentUser.uid];
+  if(!yo||!it||yo===it||yo.lat==null)return '';
+  const r=6371000,rad=Math.PI/180,dp=(it.lat-yo.lat)*rad,dl=(it.lng-yo.lng)*rad;
+  const a=Math.sin(dp/2)**2+Math.cos(yo.lat*rad)*Math.cos(it.lat*rad)*Math.sin(dl/2)**2;
+  const d=2*r*Math.asin(Math.sqrt(a));
+  return '📏 a '+(d<1000?Math.round(d)+' m':(d/1000).toFixed(1).replace('.',',')+' km')+' de ti';
+}
 function ubBat(it){if(it.bat==null)return '';const ic=it.bs===2||it.bs===3?'🔌':(it.bat<=20?'🪫':'🔋');return ic+' '+it.bat+'%';}
-function ubIcono(uid){
-  const n=(UB.nombres[uid]||'?').trim();const ini=n.charAt(0).toUpperCase();
+function ubIcono(uid,it){
+  const n=(UB.nombres[uid]||'?').trim();const ini=n.charAt(0).toUpperCase();const e=ubEstado(it);
   return L.divIcon({className:'',iconSize:[36,36],iconAnchor:[18,18],
-    html:`<div style="width:36px;height:36px;border-radius:50%;background:${ubColor(uid)};color:#fff;font:800 16px Nunito,sans-serif;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)">${ubEsc(ini)}</div>`});
+    html:`<div style="position:relative;width:36px;height:36px;border-radius:50%;background:${ubColor(uid)};color:#fff;font:800 16px Nunito,sans-serif;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)">${ubEsc(ini)}<span style="position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;background:${e.c};border:2px solid #fff"></span></div>`});
 }
 window.abrirLocalizacion=async()=>{
   if(!familiaData)return;
@@ -2189,7 +2205,7 @@ window.abrirLocalizacion=async()=>{
   if(!UB.map){
     UB.map=L.map('ub-map',{zoomControl:true,attributionControl:true}).setView([37.37,-6.07],12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(UB.map);
-    UB.capaZonas=L.layerGroup().addTo(UB.map);UB.capaHist=L.layerGroup().addTo(UB.map);
+    UB.capaZonas=L.layerGroup().addTo(UB.map);UB.capaHalo=L.layerGroup().addTo(UB.map);UB.capaHist=L.layerGroup().addTo(UB.map);
     UB.map.on('click',ubClickMapa);
   }
   setTimeout(()=>UB.map.invalidateSize(),150);
@@ -2199,7 +2215,7 @@ window.abrirLocalizacion=async()=>{
     UB.lZon=db.ref(ubBase()+'/zonas').on('value',s=>{UB.zonas=s.val()||{};ubPintarZonas();if(UB.tab==='zonas')ubLista();});
     UB._centrado=false;
   }
-  clearInterval(UB.timer);UB.timer=setInterval(()=>{if(UB.tab==='mapa')ubLista();},60000);
+  clearInterval(UB.timer);UB.timer=setInterval(()=>{if(UB.tab!=='hist')ubPintar();},60000);
   ubTab(UB.tab);
 };
 window.ubSalir=()=>{clearInterval(UB.timer);ubCancelarModoZona();showScreen('home');};
@@ -2211,17 +2227,22 @@ window.ubTab=t=>{
   if(!UB.map)return;
   UB.capaHist.clearLayers();
   Object.values(UB.marcas).forEach(m=>{t==='hist'?UB.map.removeLayer(m):m.addTo(UB.map);});
+  if(UB.capaHalo){t==='hist'?UB.map.removeLayer(UB.capaHalo):UB.capaHalo.addTo(UB.map);}
   if(t==='hist')ubPrepararHist();else ubLista();
 };
 function ubPintar(){
   if(!UB.map)return;
-  for(const uid of Object.keys(UB.marcas)){if(!UB.actual[uid]){UB.map.removeLayer(UB.marcas[uid]);delete UB.marcas[uid];}}
+  for(const uid of Object.keys(UB.marcas)){if(!UB.actual[uid]){UB.map.removeLayer(UB.marcas[uid]);delete UB.marcas[uid];if(UB.halos[uid]){UB.capaHalo.removeLayer(UB.halos[uid]);delete UB.halos[uid];}}}
   const pts=[];
   for(const [uid,it] of Object.entries(UB.actual)){
     if(it.lat==null)continue;pts.push([it.lat,it.lng]);
-    const pop=`<b>${ubEsc(UB.nombres[uid]||'?')}</b><br>${it.zona?'📌 '+ubEsc(it.zona):'Fuera de zonas'}<br>${ubBat(it)} · ${ubHace(it.ts)}`;
-    if(UB.marcas[uid]){UB.marcas[uid].setLatLng([it.lat,it.lng]).setPopupContent(pop);}
-    else{UB.marcas[uid]=L.marker([it.lat,it.lng],{icon:ubIcono(uid)}).bindPopup(pop);if(UB.tab!=='hist')UB.marcas[uid].addTo(UB.map);}
+    const e=ubEstado(it),extra=[ubVel(it),ubDistMi(it)].filter(Boolean).join('<br>');
+    const pop=`<b>${ubEsc(UB.nombres[uid]||'?')}</b> <span class="cg-age ${e.k}">${e.t}</span><br>${it.zona?'📌 '+ubEsc(it.zona):'Fuera de zonas'}<br>${ubBat(it)} · ${ubHace(it.ts)}${extra?'<br>'+extra:''}`;
+    if(UB.marcas[uid]){UB.marcas[uid].setLatLng([it.lat,it.lng]).setIcon(ubIcono(uid,it)).setPopupContent(pop);}
+    else{UB.marcas[uid]=L.marker([it.lat,it.lng],{icon:ubIcono(uid,it)}).bindPopup(pop);if(UB.tab!=='hist')UB.marcas[uid].addTo(UB.map);}
+    const rad=Math.min(Math.max(it.acc||0,0),500);
+    if(UB.halos[uid]){UB.halos[uid].setLatLng([it.lat,it.lng]).setRadius(rad);}
+    else{UB.halos[uid]=L.circle([it.lat,it.lng],{radius:rad,color:ubColor(uid),weight:1,fillOpacity:.1,interactive:false}).addTo(UB.capaHalo);}
   }
   if(!UB._centrado&&pts.length){UB._centrado=true;pts.length===1?UB.map.setView(pts[0],15):UB.map.fitBounds(pts,{padding:[40,40],maxZoom:15});}
   if(UB.tab==='mapa')ubLista();
@@ -2239,13 +2260,13 @@ function ubLista(){
   if(UB.tab==='mapa'){
     const uids=ubMiembros();
     el.innerHTML=uids.map(uid=>{
-      const it=UB.actual[uid];const viejo=!it||Date.now()-it.ts>3*3600e3;
+      const it=UB.actual[uid];const e=ubEstado(it);const vel=ubVel(it);
       return `<div class="cg-item" style="cursor:pointer" onclick="ubCentrar('${uid}')">
         <div class="cg-ic" style="background:${ubColor(uid)};color:#fff;font-weight:800">${ubEsc((UB.nombres[uid]||'?').charAt(0).toUpperCase())}</div>
         <div style="flex:1;min-width:0"><div style="font-weight:600">${ubEsc(UB.nombres[uid]||'?')}</div>
-        <div style="font-size:12px;color:var(--text3);margin-top:2px">${it?(it.zona?'📌 '+ubEsc(it.zona):'Fuera de zonas')+' · '+ubHace(it.ts):'Sin OwnTracks configurado'}</div></div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px">${it?(it.zona?'📌 '+ubEsc(it.zona):'Fuera de zonas')+' · '+ubHace(it.ts)+(vel?' · '+vel:''):'Sin OwnTracks configurado'}</div></div>
         <span style="font-size:12px;font-weight:700;color:${it&&it.bat!=null&&it.bat<=20?'#dc2626':'var(--text2)'}">${it?ubBat(it):''}</span>
-        ${it&&viejo?'<span class="cg-age a">sin señal</span>':''}
+        ${it?`<span class="cg-age ${e.k}">${e.t}</span>`:''}
       </div>`;}).join('');
   }else if(UB.tab==='zonas'){
     const zs=Object.entries(UB.zonas).sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre,'es'));
