@@ -1264,7 +1264,12 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
     <div class="modal-handle"></div>
     <div class="modal-title">🛡️ Avisar al llegar</div>
     <div style="font-size:13px;color:var(--text3);margin:-6px 0 12px">Los padres reciben un aviso al empezar, al llegar y si te retrasas más de 15 min.</div>
+    <div class="fg" id="aw-quien-fg"><label>¿Quién va?</label><select id="aw-quien"></select></div>
     <div class="fg"><label>Destino</label><select id="aw-destino" onchange="awCambioDestino()"></select></div>
+    <div id="aw-buscar" style="display:none;margin:-6px 0 12px">
+      <div style="display:flex;gap:6px"><input type="text" id="aw-buscar-txt" placeholder="Calle, sitio… (ej. Polideportivo Tomares)" style="flex:1" onkeydown="if(event.key==='Enter')awBuscar()"><button class="chip" onclick="awBuscar()">🔎</button></div>
+      <div id="aw-buscar-res" style="margin-top:6px"></div>
+    </div>
     <div id="aw-punto" style="display:none;font-size:12px;color:var(--text3);margin:-6px 0 10px"></div>
     <div class="fg"><label>Llegada prevista</label>
       <select id="aw-eta" onchange="T('aw-hora').style.display=this.value==='otra'?'':'none'"><option value="15">En 15 min</option><option value="30" selected>En 30 min</option><option value="45">En 45 min</option><option value="60">En 1 hora</option><option value="90">En 1 h 30 min</option><option value="otra">A una hora concreta…</option></select>
@@ -2431,44 +2436,74 @@ function awSeguir(){
   },()=>{},{enableHighAccuracy:true,maximumAge:15000,timeout:30000});
 }
 function awAbrir(conPunto){
-  if(Object.values(AW.activos).some(x=>x.uid===currentUser.uid))return showToast('Ya tienes un trayecto activo');
+  const qs=T('aw-quien');
+  const uids=ubEsPadre()?ubMiembros():[currentUser.uid];
+  if(!uids.includes(currentUser.uid))uids.unshift(currentUser.uid);
+  qs.innerHTML=uids.map(u=>`<option value="${u}">${u===currentUser.uid?'Yo':ubEsc(UB.nombres[u]||'?')}</option>`).join('');
+  qs.value=AW.quien&&uids.includes(AW.quien)?AW.quien:currentUser.uid;
+  T('aw-quien-fg').style.display=uids.length>1?'':'none';
   const sel=T('aw-destino');
   const zs=Object.entries(UB.zonas||{}).sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre,'es'));
-  sel.innerHTML=zs.map(([zid,z])=>`<option value="${zid}">📌 ${ubEsc(z.nombre)}</option>`).join('')+'<option value="punto">📍 Punto en el mapa…</option>';
-  if(conPunto&&AW.punto){sel.value='punto';T('aw-punto').textContent='Destino marcado en el mapa ✔';T('aw-punto').style.display='';}
+  sel.innerHTML=zs.map(([zid,z])=>`<option value="${zid}">📌 ${ubEsc(z.nombre)}</option>`).join('')+'<option value="punto">📍 Punto en el mapa…</option><option value="buscar">🔎 Buscar dirección…</option>';
+  T('aw-buscar').style.display='none';T('aw-buscar-res').innerHTML='';
+  if(conPunto&&AW.punto){sel.value=AW.punto.buscado?'buscar':'punto';T('aw-punto').textContent='✔ Destino: '+(AW.punto.nombre||'punto del mapa');T('aw-punto').style.display='';}
   else{AW.punto=null;T('aw-punto').style.display='none';if(!zs.length)sel.value='punto';}
   T('modal-aware').classList.add('show');
 }
 window.awAbrirModal=()=>awAbrir(false);
 window.awCambioDestino=()=>{
-  if(T('aw-destino').value!=='punto')return;
-  if(AW.punto)return;
+  const v=T('aw-destino').value;
+  T('aw-buscar').style.display=v==='buscar'?'':'none';
+  if(v!=='punto'&&v!=='buscar'){AW.punto=null;T('aw-punto').style.display='none';return;}
+  if(v==='buscar'){AW.punto=null;T('aw-punto').style.display='none';setTimeout(()=>T('aw-buscar-txt').focus(),50);return;}
+  if(AW.punto&&!AW.punto.buscado)return;
+  AW.punto=null;AW.quien=T('aw-quien').value;
   T('modal-aware').classList.remove('show');
   if(UB.tab!=='mapa')ubTab('mapa');
   AW.elegir=true;T('ub-zona-aviso').textContent='👆 Toca en el mapa el destino';T('ub-zona-aviso').style.display='block';
   window.scrollTo({top:0,behavior:'smooth'});
 };
+window.awBuscar=async()=>{
+  const q=T('aw-buscar-txt').value.trim();const res=T('aw-buscar-res');
+  if(q.length<3)return showToast('Escribe al menos 3 letras');
+  res.innerHTML='<div style="font-size:12px;color:var(--text3)">Buscando…</div>';
+  try{
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=es&accept-language=es&q='+encodeURIComponent(q));
+    const l=await r.json();AW.resultados=l;
+    res.innerHTML=l.length?l.map((x,i)=>`<div class="cg-item" style="cursor:pointer;padding:8px 4px" onclick="awElegir(${i})"><div style="font-size:13px">📍 ${ubEsc(x.display_name.split(',').slice(0,3).join(','))}</div></div>`).join(''):'<div style="font-size:12px;color:var(--text3)">Sin resultados. Prueba con el pueblo, ej. "Camino Viejo Tomares".</div>';
+  }catch(e){res.innerHTML='<div style="font-size:12px;color:#dc2626">No se pudo buscar. Prueba con "Punto en el mapa".</div>';}
+};
+window.awElegir=i=>{
+  const x=(AW.resultados||[])[i];if(!x)return;
+  AW.punto={lat:+(+x.lat).toFixed(6),lng:+(+x.lon).toFixed(6),nombre:x.name||x.display_name.split(',')[0],buscado:true};
+  T('aw-buscar-res').innerHTML='';T('aw-punto').textContent='✔ Destino: '+AW.punto.nombre;T('aw-punto').style.display='';
+};
 window.awEmpezar=async()=>{
   const v=T('aw-destino').value;let dest;
-  if(v==='punto'){if(!AW.punto)return awCambioDestino();dest={nombre:'Punto del mapa',lat:AW.punto.lat,lng:AW.punto.lng,radio:150};}
+  if(v==='punto'||v==='buscar'){if(!AW.punto)return v==='punto'?awCambioDestino():showToast('Busca y elige la dirección');dest={nombre:AW.punto.nombre||'Punto del mapa',lat:AW.punto.lat,lng:AW.punto.lng,radio:150};}
   else{const z=UB.zonas[v];if(!z)return showToast('Elige un destino');dest={nombre:z.nombre,lat:z.lat,lng:z.lng,radio:Math.max(z.radio||150,100)};}
   let eta;const e=T('aw-eta').value;
   if(e==='otra'){const h=T('aw-hora').value;if(!h)return showToast('Pon la hora de llegada');
     const d=new Date();const [hh,mm]=h.split(':');d.setHours(+hh,+mm,0,0);if(d<Date.now())d.setDate(d.getDate()+1);eta=d.getTime();}
   else eta=Date.now()+(+e)*60000;
+  const quien=T('aw-quien').value||currentUser.uid;const yo=quien===currentUser.uid;
+  if(Object.values(AW.activos).some(x=>x.uid===quien))return showToast(yo?'Ya tienes un trayecto activo':(UB.nombres[quien]||'Ya')+' ya tiene un trayecto activo');
   T('modal-aware').classList.remove('show');
   showToast('🛡️ Empezando trayecto…');
-  const pos=await sosPosicion();
-  const d={uid:currentUser.uid,nombre:sosNombreMio(),ts:Date.now(),eta,destino:dest,estado:'activo'};
+  let pos;
+  if(yo)pos=await sosPosicion();
+  else{const a=UB.actual[quien]||await dbG(ubBase()+'/actual/'+quien).catch(()=>null);pos=a&&a.lat!=null?{lat:a.lat,lng:a.lng,acc:a.acc||null}:null;}
+  const d={uid:quien,nombre:yo?sosNombreMio():(UB.nombres[quien]||'?'),ts:Date.now(),eta,destino:dest,estado:'activo',creadoPor:currentUser.uid,creadoPorNombre:sosNombreMio()};
   if(pos){d.origen={lat:pos.lat,lng:pos.lng};d.dist0=Math.round(awDist(pos,dest));Object.assign(d,{lat:pos.lat,lng:pos.lng,acc:pos.acc||null,tsPos:Date.now()});}
-  if(pos&&d.dist0<=dest.radio)return showToast('Ya estás en '+dest.nombre);
-  const r=await db.ref(ubBase()+'/aware').push(d);AW.mio=r.key;AW.punto=null;awSeguir();
-  showToast('🛡️ Trayecto a '+dest.nombre+' compartido con los padres');
+  if(pos&&d.dist0<=dest.radio)return showToast((yo?'Ya estás':d.nombre+' ya está')+' en '+dest.nombre);
+  const r=await db.ref(ubBase()+'/aware').push(d);AW.punto=null;AW.quien=null;
+  if(yo){AW.mio=r.key;awSeguir();}
+  showToast(yo?'🛡️ Trayecto a '+dest.nombre+' compartido con los padres':'🛡️ Esperando a '+d.nombre+' en '+dest.nombre);
 };
 window.awCancelar=async k=>{
   const x=AW.activos[k];if(!x)return;
   if(!confirm('¿Cancelar el trayecto a '+x.destino.nombre+'?'))return;
-  await db.ref(ubBase()+'/aware/'+k).update({estado:'cancelado',finTs:Date.now()});
+  await db.ref(ubBase()+'/aware/'+k).update({estado:'cancelado',finTs:Date.now(),canceladoPor:sosNombreMio()});
   showToast('Trayecto cancelado');
 };
 window.awVer=k=>{const x=AW.activos[k];const p=x&&awPos(x);if(!p||!UB.map)return;
@@ -2476,16 +2511,16 @@ window.awVer=k=>{const x=AW.activos[k];const p=x&&awPos(x);if(!p||!UB.map)return
 function awTarjetas(){
   const ks=Object.keys(AW.activos);
   const mioActivo=ks.some(k=>AW.activos[k].uid===currentUser.uid);
-  let h=mioActivo?'':`<div style="padding:0 16px 10px"><button class="btn-sec" style="width:100%" onclick="awAbrirModal()">🛡️ Avisar al llegar</button></div>`;
+  let h=mioActivo&&!ubEsPadre()?'':`<div style="padding:0 16px 10px"><button class="btn-sec" style="width:100%" onclick="awAbrirModal()">🛡️ Avisar al llegar</button></div>`;
   for(const k of ks){const x=AW.activos[k];const p=awPos(x);
     const falta=p?awDist(p,x.destino):null;
     const pct=p&&x.dist0?Math.max(0,Math.min(100,Math.round((1-falta/x.dist0)*100))):null;
-    const tarde=Date.now()>x.eta;const mio=x.uid===currentUser.uid;
+    const tarde=Date.now()>x.eta;const mio=x.uid===currentUser.uid;const puede=mio||x.creadoPor===currentUser.uid;
     h+=`<div style="margin:0 16px 10px;padding:12px;border-radius:14px;background:var(--bg2);border:1px solid ${tarde?'#f59e0b':'var(--border)'}">
       <div style="display:flex;justify-content:space-between;gap:8px;font-weight:700"><span>🛡️ ${mio?'Tú':ubEsc(x.nombre)} → ${ubEsc(x.destino.nombre)}</span><span style="font-size:12px;color:${tarde?'#b45309':'var(--text3)'}">${tarde?'⚠️ ':''}prevista ${awHora(x.eta)}</span></div>
       <div style="height:8px;border-radius:6px;background:var(--bg3);margin:10px 0 6px;overflow:hidden"><div style="height:100%;width:${pct||0}%;background:${tarde?'#f59e0b':'#22c55e'}"></div></div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text3)"><span>${pct!=null?pct+' % · faltan '+awKm(falta):'Esperando ubicación…'}${p?' · '+ubHace(p.ts):''}</span>
-      <span style="display:flex;gap:6px"><button class="chip" onclick="awVer('${k}')">🗺️ Ver</button>${mio?`<button class="chip" onclick="awCancelar('${k}')">Cancelar</button>`:''}</span></div></div>`;}
+      <span style="display:flex;gap:6px"><button class="chip" onclick="awVer('${k}')">🗺️ Ver</button>${puede?`<button class="chip" onclick="awCancelar('${k}')">Cancelar</button>`:''}</span></div></div>`;}
   return h;
 }
 function awPintarMapa(){
