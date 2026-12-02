@@ -160,6 +160,12 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
 .cg-dot{width:9px;height:9px;border-radius:50%;background:#ef4444;display:inline-block}
 .cg-item{background:var(--card);border-radius:var(--radius-sm);padding:12px 14px;margin:0 16px 8px;box-shadow:var(--shadow);border:1px solid var(--border);display:flex;align-items:center;gap:10px}
 .cg-ic{width:38px;height:38px;border-radius:12px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.sos-hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;background:#dc2626;color:#fff;border:none;border-radius:14px;font:800 15px Nunito,sans-serif;cursor:pointer}
+.sos-hold::after{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)}
+.sos-hold.cargando::after{width:100%;transition:width 3s linear}
+#sos-banner{display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#dc2626;color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;box-shadow:0 4px 16px rgba(0,0,0,.35);font:700 14px Nunito,sans-serif}
+#sos-banner .sos-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}
+#sos-banner button{background:#fff;color:#dc2626;border:none;border-radius:10px;padding:6px 10px;font:800 13px Nunito,sans-serif;cursor:pointer}
 .cg-age{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
 .cg-age.v{background:#dcfce7;color:#15803d}.cg-age.a{background:#fef3c7;color:#b45309}.cg-age.r{background:#fee2e2;color:#b91c1c}
 .cg-btn{padding:7px 10px;border-radius:10px;border:1.5px solid var(--border2);background:transparent;color:var(--text);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -488,6 +494,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
 </div>
 
 <!-- HOME -->
+<div id="sos-banner"></div>
 <div class="screen" id="screen-home">
   <div class="home-header" style="position:relative">
     <div class="home-greeting">Hola de nuevo,</div>
@@ -507,6 +514,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
     </div>
   </div>
   <div class="members-bar" id="members-bar"></div>
+  <div style="padding:0 16px 12px"><button class="sos-hold" data-sos style="width:100%;padding:12px">🆘 SOS · mantén pulsado 3 s</button></div>
   <div class="modules-section">
     <div class="modules-title">Módulos</div>
     <div class="modules-grid">
@@ -1237,6 +1245,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
     <button class="chip active" id="ub-tab-mapa" onclick="ubTab('mapa')">🗺️ Mapa</button>
     <button class="chip" id="ub-tab-hist" onclick="ubTab('hist')">🕓 Recorridos</button>
     <button class="chip" id="ub-tab-zonas" onclick="ubTab('zonas')">📌 Zonas</button>
+    <button class="sos-hold" data-sos style="margin-left:auto;padding:6px 14px;white-space:nowrap">🆘 SOS</button>
   </div>
   <div class="screen-body">
     <div id="ub-hist-bar" style="display:none;padding:0 16px 8px;gap:8px" class="fr">
@@ -1622,7 +1631,7 @@ window.doGoogleLogin=async()=>{
   try{const c=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());const s=await dbG('users/'+c.user.uid);if(!s)await dbS('users/'+c.user.uid,{name:c.user.displayName||'Usuario',email:c.user.email,role:'padre',familiaId:null});}
   catch(err){hideLoading();if(err.code!=='auth/popup-closed-by-user')showError('login-error',err.message);}
 };
-window.doLogout=async()=>{await auth.signOut();familiaData=null;lCesta=lTareas=lGastos=lMedicos=lVehiculos=lOtto=lVhCache=null;lCongelador=lCgProd=null;cgItems={};if(UB.refBase){db.ref(UB.refBase+'/actual').off('value',UB.lAct);db.ref(UB.refBase+'/zonas').off('value',UB.lZon);}UB.refBase=null;UB.lAct=UB.lZon=null;clearInterval(UB.timer);UB.actual={};UB.zonas={};UB.nombres={};cgProductos={};cgSel=null;vhCache={};gastosUlt=null;vhUlt=null;};
+window.doLogout=async()=>{sosParar();await auth.signOut();familiaData=null;lCesta=lTareas=lGastos=lMedicos=lVehiculos=lOtto=lVhCache=null;lCongelador=lCgProd=null;cgItems={};if(UB.refBase){db.ref(UB.refBase+'/actual').off('value',UB.lAct);db.ref(UB.refBase+'/zonas').off('value',UB.lZon);}UB.refBase=null;UB.lAct=UB.lZon=null;clearInterval(UB.timer);UB.actual={};UB.zonas={};UB.nombres={};cgProductos={};cgSel=null;vhCache={};gastosUlt=null;vhUlt=null;};
 window.crearFamilia=async()=>{
   if(!currentUser)return showToast('Sin sesión');showLoading();
   try{
@@ -1670,6 +1679,7 @@ async function cargarHome(){
     if(!lOtto)suscribirOtto();if(!lEventos)suscribirEventos();if(!lCongelador)suscribirCongelador();
     suscribirListasGuardadas();suscribirNotas();
     suscribirPersonal();
+    suscribirSOS();
     migrarEnlaceGastos().catch(e=>console.warn('Migración gastos:',e));
     migrarCasa().catch(e=>console.warn('Migración Casa:',e));
     if(ud.role==='hijo')document.querySelectorAll('.module-badge.padres').forEach(b=>b.closest('.module-card').style.opacity='.5');
@@ -2209,6 +2219,7 @@ window.abrirLocalizacion=async()=>{
     UB.map.on('click',ubClickMapa);
   }
   setTimeout(()=>UB.map.invalidateSize(),150);
+  sosPintarMapa();
   if(!UB.lAct){
     UB.refBase=ubBase();
     UB.lAct=db.ref(ubBase()+'/actual').on('value',s=>{UB.actual=s.val()||{};ubPintar();});
@@ -2278,6 +2289,102 @@ function ubLista(){
   }
 }
 window.ubCentrar=uid=>{const it=UB.actual[uid];if(!it)return showToast('Sin ubicación todavía');UB.map.setView([it.lat,it.lng],16);UB.marcas[uid]&&UB.marcas[uid].openPopup();window.scrollTo({top:0,behavior:'smooth'});};
+// ── SOS ──
+const SOS={ref:null,lst:null,activos:{},watch:null,mio:null,ultEnvio:0,capa:null};
+function sosNombreMio(){return (currentUser&&(SOS.nombre||currentUser.displayName||(UB.nombres[currentUser.uid])||(currentUser.email||'').split('@')[0])||'Alguien').split(' ')[0];}
+function suscribirSOS(){
+  if(SOS.ref||!familiaData)return;
+  dbG('users/'+currentUser.uid).then(u=>{SOS.nombre=u&&u.name||null;}).catch(()=>{});
+  SOS.ref=db.ref(ubBase()+'/sos').limitToLast(10);
+  SOS.lst=SOS.ref.on('value',sn=>{
+    const v=sn.val()||{};SOS.activos={};
+    for(const [k,x] of Object.entries(v))if(x&&x.estado==='activo')SOS.activos[k]=x;
+    const mio=Object.entries(SOS.activos).find(([,x])=>x.uid===currentUser.uid);
+    if(mio&&!SOS.watch){SOS.mio=mio[0];sosSeguir();}
+    if(!mio&&SOS.watch)sosPararSeguir();
+    sosBanner();sosPintarMapa();
+  });
+}
+function sosParar(){if(SOS.ref){SOS.ref.off('value',SOS.lst);SOS.ref=null;}sosPararSeguir();SOS.activos={};sosBanner();}
+function sosPararSeguir(){if(SOS.watch!=null){navigator.geolocation.clearWatch(SOS.watch);SOS.watch=null;}SOS.mio=null;}
+function sosSeguir(){
+  if(!navigator.geolocation||SOS.watch!=null)return;
+  SOS.watch=navigator.geolocation.watchPosition(p=>{
+    if(!SOS.mio||Date.now()-SOS.ultEnvio<10000)return;SOS.ultEnvio=Date.now();
+    db.ref(ubBase()+'/sos/'+SOS.mio).update({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),tsPos:Date.now()});
+  },()=>{},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+}
+function sosPosicion(){
+  return new Promise(res=>{
+    const resto=async()=>{const a=UB.actual[currentUser.uid]||await dbG(ubBase()+'/actual/'+currentUser.uid).catch(()=>null);
+      res(a&&a.lat!=null?{lat:a.lat,lng:a.lng,acc:a.acc||null,fuente:'owntracks'}:null);};
+    if(!navigator.geolocation)return resto();
+    navigator.geolocation.getCurrentPosition(p=>res({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),fuente:'gps'}),resto,{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
+  });
+}
+async function sosLanzar(){
+  if(!familiaData)return;
+  if(Object.values(SOS.activos).some(x=>x.uid===currentUser.uid))return showToast('Ya tienes un SOS activo');
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  showToast('🆘 Enviando SOS…');
+  const pos=await sosPosicion();
+  let bat=null;try{if(navigator.getBattery){const b=await navigator.getBattery();bat=Math.round(b.level*100);}}catch(e){}
+  const d={uid:currentUser.uid,nombre:sosNombreMio(),ts:Date.now(),estado:'activo',bat};
+  if(pos)Object.assign(d,pos,{tsPos:Date.now()});
+  const r=await db.ref(ubBase()+'/sos').push(d);
+  SOS.mio=r.key;sosSeguir();
+  showToast(pos?'🆘 SOS enviado a la familia':'🆘 SOS enviado (sin ubicación: activa el GPS)');
+}
+window.sosResolver=async k=>{
+  const x=SOS.activos[k];if(!x)return;
+  const mio=x.uid===currentUser.uid;
+  if(!confirm(mio?'¿Cancelar tu SOS?':'¿Marcar el SOS de '+x.nombre+' como resuelto?'))return;
+  await db.ref(ubBase()+'/sos/'+k).update({estado:'resuelto',resueltoPor:sosNombreMio(),resueltoTs:Date.now()});
+  showToast('✅ SOS cerrado');
+};
+window.sosVer=async k=>{
+  const x=SOS.activos[k];if(!x)return;
+  await abrirLocalizacion();
+  if(UB.tab!=='mapa')ubTab('mapa');
+  if(x.lat!=null&&UB.map){UB.map.setView([x.lat,x.lng],16);sosPintarMapa();}
+};
+function sosBanner(){
+  const el=T('sos-banner');if(!el)return;
+  const ks=Object.keys(SOS.activos);
+  if(!ks.length){el.style.display='none';el.innerHTML='';return;}
+  el.innerHTML=ks.map(k=>{const x=SOS.activos[k];const mio=x.uid===currentUser.uid;
+    const ir=x.lat!=null?`<button onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}','_blank')">🧭 Cómo llegar</button>`:'';
+    return `<div class="sos-row"><span style="flex:1;min-width:150px">🆘 ${mio?'Tu SOS está activo · compartiendo ubicación':'SOS de <b>'+ubEsc(x.nombre)+'</b>'} · ${ubHace(x.ts)}${x.lat==null?' · sin ubicación':''}</span>
+      ${mio?'':`<button onclick="sosVer('${k}')">🗺️ Ver</button>${ir}`}
+      <button onclick="sosResolver('${k}')">${mio?'Cancelar':'✅ Resuelto'}</button></div>`;}).join('');
+  el.style.display='block';
+}
+function sosPintarMapa(){
+  if(!UB.map)return;
+  if(!SOS.capa)SOS.capa=L.layerGroup().addTo(UB.map);
+  SOS.capa.clearLayers();
+  for(const x of Object.values(SOS.activos)){
+    if(x.lat==null)continue;
+    L.circle([x.lat,x.lng],{radius:Math.min(x.acc||30,500),color:'#dc2626',weight:2,fillOpacity:.15,interactive:false}).addTo(SOS.capa);
+    L.marker([x.lat,x.lng],{zIndexOffset:1000,icon:L.divIcon({className:'',iconSize:[44,44],iconAnchor:[22,22],
+      html:'<div style="width:44px;height:44px;border-radius:50%;background:#dc2626;color:#fff;font:900 14px Nunito,sans-serif;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 0 0 6px rgba(220,38,38,.35)">SOS</div>'})})
+      .bindPopup('<b>🆘 '+ubEsc(x.nombre)+'</b><br>'+ubHace(x.tsPos||x.ts)+(x.bat!=null?' · 🔋 '+x.bat+'%':'')).addTo(SOS.capa);
+  }
+}
+// Mantener pulsado 3 s
+(function(){
+  let t=null,btn=null,ini=0;
+  const fin=()=>{clearTimeout(t);t=null;if(btn)btn.classList.remove('cargando');btn=null;};
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('[data-sos]');if(!b)return;
+    e.preventDefault();fin();btn=b;ini=Date.now();b.classList.add('cargando');
+    if(navigator.vibrate)navigator.vibrate(30);
+    t=setTimeout(()=>{fin();sosLanzar().catch(er=>showToast('❌ '+er.message));},3000);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,e=>{if(btn&&(ev!=='pointerleave'||e.target===btn))fin();},true));
+  document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-sos]'))e.preventDefault();});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-sos]');if(b&&!t&&Date.now()-ini<400)showToast('Mantén pulsado 3 segundos para enviar el SOS');});
+})();
 // ── Recorridos ──
 function ubDiaStr(off){const d=new Date();d.setDate(d.getDate()-off);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function ubPrepararHist(){
