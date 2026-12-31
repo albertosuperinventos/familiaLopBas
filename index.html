@@ -121,6 +121,32 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
 .screen-title{font-family:'Nunito',sans-serif;font-size:20px;font-weight:800}
 .screen-body{flex:1;background:var(--bg);overflow-y:auto;padding-bottom:100px}
 .item-card{background:white;border-radius:var(--radius-sm);padding:14px 16px;margin:0 16px 10px;box-shadow:var(--shadow);border:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.tf-btn{padding:9px 14px;min-height:40px;border:none;border-radius:20px;background:var(--accent);color:white;font:700 13px 'DM Sans',sans-serif;cursor:pointer;flex-shrink:0}
+.tf-btn.fin{background:#15803d}.tf-btn.sec{background:var(--bg3);color:var(--text)}
+.tf-ops{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text)}
+.tf-ops label{display:flex;align-items:center;gap:8px;flex:1;font-weight:600;cursor:pointer}
+.tf-ops input[type=checkbox],.fg input.tf-chk{width:20px;height:20px;padding:0;accent-color:var(--accent);flex-shrink:0}
+.tf-et{position:absolute;left:8px;top:8px;z-index:2;font-size:12px;font-weight:700;padding:4px 9px;border-radius:8px}
+.tf-et.a{background:#fed7aa;color:#431407}.tf-et.d{background:#15803d;color:white}.tf-et.der{left:auto;right:8px}
+.tf-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.6);color:white;display:flex;align-items:center;justify-content:center;font-size:14px}
+.tf-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin:0 16px 12px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer}
+.tf-duo{display:grid;grid-template-columns:1fr 1fr;gap:3px}.tf-duo>div{position:relative;height:130px;background:var(--bg3)}
+.tf-duo img,#tf-ref img{width:100%;height:100%;object-fit:cover;display:block}
+.tf-pie{padding:12px 6px 12px 16px;display:flex;align-items:center;gap:8px}
+.tf-x{width:44px;height:44px;border:none;background:transparent;color:var(--text2);font-size:22px;cursor:pointer}
+#tf-ref{position:relative;height:150px;border-radius:var(--radius-sm);overflow:hidden;background:var(--bg3);margin-bottom:14px}
+#tf-prev{border-radius:var(--radius-sm);overflow:hidden;background:#000;margin-bottom:10px}
+#tf-prev img,#tf-prev video,.tf-uno img,.tf-uno video{width:100%;max-height:44vh;object-fit:contain;display:block}
+#tf-botones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+#tf-botones button{padding:16px 4px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg3);color:var(--text);font:700 14px 'DM Sans',sans-serif;cursor:pointer}
+#tf-ok:disabled{opacity:.7}
+.tf-comp{position:relative;aspect-ratio:3/4;max-height:52vh;width:100%;border-radius:var(--radius-sm);overflow:hidden;background:#000}
+.tf-comp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#tfv-raya{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:white}
+.tf-uno{position:relative;border-radius:var(--radius-sm);overflow:hidden;background:#000;margin-bottom:10px}
+.tf-dato{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}.tf-dato span{color:var(--text2)}.tf-dato b{text-align:right}
+[data-theme="dark"] #screen-tareas .item-card{background:var(--card)}
+[data-theme="dark"] #toast{color:#1a1a2e}
 .empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
 .empty-state .ei{font-size:52px;margin-bottom:12px}
 .empty-state p{font-size:15px;color:var(--text2)}
@@ -133,7 +159,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
 .filter-bar::-webkit-scrollbar{display:none}
 .chip{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border2);background:transparent;color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s}
 .chip.active{background:var(--accent);border-color:var(--accent);color:white}
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:white;border-radius:30px;padding:10px 20px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;z-index:9999;white-space:nowrap}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:white;border-radius:30px;padding:10px 20px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;z-index:9999;width:max-content;max-width:calc(100vw - 32px);text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #loading{position:fixed;inset:0;background:rgba(255,255,255,.75);display:none;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(4px)}
 #loading.show{display:flex}
@@ -676,6 +702,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
   <div class="screen-header">
     <button class="back-btn" onclick="showScreen('home')">←</button>
     <span class="screen-title">✅ Tareas</span>
+    <button onclick="abrirTareasHist()" style="margin-left:auto;padding:11px 14px;background:var(--bg3);border:none;border-radius:20px;color:var(--text);font-size:13px;font-weight:700;cursor:pointer">📖 Histórico</button>
   </div>
   <div class="input-bar" style="flex-direction:column;gap:8px">
     <div style="display:flex;gap:8px">
@@ -690,6 +717,10 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
       <span style="font-size:12px;color:var(--text2);white-space:nowrap">📅 Fecha límite:</span>
       <input id="tarea-fecha" type="date" style="flex:1">
       <button onclick="T('tarea-fecha').value=''" style="padding:6px 10px;background:var(--bg3);border:none;border-radius:8px;color:var(--text2);font-size:12px;cursor:pointer">✕</button>
+    </div>
+    <div class="tf-ops">
+      <label><input id="tarea-fotos" type="checkbox">📷 Antes y después</label>
+      <select id="tarea-repetir" aria-label="Repetir"><option value="">No se repite</option><option value="diaria">🔁 Cada día</option><option value="semanal">🔁 Cada semana</option></select>
     </div>
   </div>
   <div class="filter-bar">
@@ -708,6 +739,65 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
     <div class="nav-item" onclick="abrirCesta()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>Cesta</div>
     <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tareas</div>
     <div class="nav-item" onclick="abrirGastos()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Gastos</div>
+  </div>
+</div>
+
+<!-- HISTÓRICO DE TAREAS -->
+<div class="screen" id="screen-tareas-hist">
+  <div class="screen-header">
+    <button class="back-btn" aria-label="Volver" onclick="abrirTareas()">←</button>
+    <span class="screen-title">📖 Histórico</span>
+  </div>
+  <div class="input-bar">
+    <select id="th-quien" aria-label="Persona" onchange="renderTareasHist()" style="flex:1;min-width:0"></select>
+    <select id="th-tarea" aria-label="Tarea" onchange="renderTareasHist()" style="flex:1;min-width:0"></select>
+    <select id="th-mes" aria-label="Mes" onchange="renderTareasHist()" style="flex:1;min-width:0"></select>
+  </div>
+  <div class="screen-body">
+    <div id="th-total" style="padding:12px 20px;font-size:13px;color:var(--text2)"></div>
+    <div id="th-lista"></div>
+    <div id="th-empty" class="empty-state" style="display:none"><div class="ei">📷</div><p>Todavía no hay nada aquí</p><small>Aparecerán las tareas con antes y después, y las que se repiten</small></div>
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="showScreen('home')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Inicio</div>
+    <div class="nav-item active" onclick="abrirTareas()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tareas</div>
+  </div>
+</div>
+
+<!-- MODAL ANTES / DESPUÉS -->
+<div class="modal-overlay" id="modal-tf">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="tf-titulo" style="font-size:14px;color:var(--text2);font-weight:600"></div>
+    <div class="modal-title" id="tf-paso" style="margin-bottom:4px"></div>
+    <p id="tf-ayuda" style="font-size:14px;color:var(--text2);margin-bottom:14px"></p>
+    <div id="tf-ref"></div>
+    <div id="tf-prev" style="display:none"></div>
+    <div id="tf-botones">
+      <button onclick="T('tf-in-foto').click()">📷<br>Foto</button>
+      <button onclick="T('tf-in-video').click()">🎥<br>Vídeo<br><small style="font-weight:500">máx. 30 s</small></button>
+      <button onclick="T('tf-in-gal').click()">🖼️<br>Galería</button>
+    </div>
+    <input type="file" id="tf-in-foto" accept="image/*" capture="environment" style="display:none" onchange="tfElegir(this)">
+    <input type="file" id="tf-in-video" accept="video/*" capture="environment" style="display:none" onchange="tfElegir(this)">
+    <input type="file" id="tf-in-gal" accept="image/*,video/*" style="display:none" onchange="tfElegir(this)">
+    <div id="tf-hecho" style="display:none">
+      <button class="btn-primary" id="tf-ok" onclick="tfGuardar()"></button>
+      <button class="btn-sec" onclick="tfRepetir()">Repetir</button>
+    </div>
+    <button class="btn-sec" onclick="tfCerrar()">Cerrar</button>
+    <button class="btn-sec" id="tf-cancelar-tarea" style="display:none;color:#dc2626" onclick="tfCancelarActual()">Cancelar tarea empezada</button>
+  </div>
+</div>
+
+<!-- MODAL COMPARAR -->
+<div class="modal-overlay" id="modal-tfv">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="tfv-titulo"></div>
+    <div id="tfv-medios"></div>
+    <div id="tfv-datos"></div>
+    <button class="btn-sec" style="margin-top:14px" onclick="tfCerrarVer()">Cerrar</button>
   </div>
 </div>
 
@@ -1400,6 +1490,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
         <button type="button" onclick="T('edit-tarea-fecha').value=''" style="padding:8px 12px;background:var(--bg3);border:none;border-radius:var(--radius-sm);color:var(--text2);cursor:pointer">✕</button>
       </div>
     </div>
+    <div class="fg"><label>Repetir</label><select id="edit-tarea-repetir"><option value="">No se repite</option><option value="diaria">🔁 Cada día</option><option value="semanal">🔁 Cada semana</option></select></div>
+    <div class="tf-ops" style="margin-bottom:16px"><label><input id="edit-tarea-fotos" type="checkbox">📷 Pedir foto o vídeo del antes y del después</label></div>
     <button class="btn-primary" onclick="guardarEdicionTarea()">Guardar cambios</button>
     <button class="btn-sec" onclick="T('modal-editar-tarea').classList.remove('show')">Cancelar</button>
   </div>
@@ -1651,7 +1743,7 @@ window.doGoogleLogin=async()=>{
   try{const c=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());const s=await dbG('users/'+c.user.uid);if(!s)await dbS('users/'+c.user.uid,{name:c.user.displayName||'Usuario',email:c.user.email,role:'padre',familiaId:null});}
   catch(err){hideLoading();if(err.code!=='auth/popup-closed-by-user')showError('login-error',err.message);}
 };
-window.doLogout=async()=>{sosParar();awParar();await auth.signOut();familiaData=null;lCesta=lTareas=lGastos=lMedicos=lVehiculos=lOtto=lVhCache=null;lCongelador=lCgProd=null;cgItems={};if(UB.refBase){db.ref(UB.refBase+'/actual').off('value',UB.lAct);db.ref(UB.refBase+'/zonas').off('value',UB.lZon);}UB.refBase=null;UB.lAct=UB.lZon=null;clearInterval(UB.timer);UB.actual={};UB.zonas={};UB.nombres={};cgProductos={};cgSel=null;vhCache={};gastosUlt=null;vhUlt=null;};
+window.doLogout=async()=>{sosParar();awParar();tfParar();await auth.signOut();familiaData=null;lCesta=lTareas=lGastos=lMedicos=lVehiculos=lOtto=lVhCache=null;lCongelador=lCgProd=null;cgItems={};if(UB.refBase){db.ref(UB.refBase+'/actual').off('value',UB.lAct);db.ref(UB.refBase+'/zonas').off('value',UB.lZon);}UB.refBase=null;UB.lAct=UB.lZon=null;clearInterval(UB.timer);UB.actual={};UB.zonas={};UB.nombres={};cgProductos={};cgSel=null;vhCache={};gastosUlt=null;vhUlt=null;};
 window.crearFamilia=async()=>{
   if(!currentUser)return showToast('Sin sesión');showLoading();
   try{
@@ -2087,7 +2179,7 @@ window.borrarTachados=()=>db.ref('familias/'+familiaData.id+'/cesta').once('valu
 window.desmarcarTodos=()=>db.ref('familias/'+familiaData.id+'/cesta').once('value').then(s=>{const u={};Object.keys(s.val()||{}).forEach(id=>{u[id+'/tachado']=false;});db.ref('familias/'+familiaData.id+'/cesta').update(u);});
 
 // ===== TAREAS (código original) =====
-window.abrirTareas=()=>{showScreen('tareas');cargarSelAsignados();if(familiaData&&!lTareas)suscribirTareas();};
+window.abrirTareas=()=>{showScreen('tareas');cargarSelAsignados();if(familiaData&&!lTareas)suscribirTareas();else if(familiaData)tfReabrir(tareasData);};
 function cargarSelAsignados(){
   const sel=T('tarea-asignado');if(!sel||!familiaData)return;
   sel.innerHTML='<option value="">👥 Todos</option>';
@@ -2095,7 +2187,7 @@ function cargarSelAsignados(){
 }
 function suscribirTareas(){
   lTareas=db.ref('familias/'+familiaData.id+'/tareas').on('value',snap=>{
-    tareasData=snap.val()||{};renderTareas(tareasData);
+    tareasData=snap.val()||{};renderTareas(tareasData);tfReabrir(tareasData);
     const n=Object.values(tareasData).filter(t=>!t.completada).length;
     const b=T('badge-tareas');b.textContent=n;b.style.display=n>0?'block':'none';
   });
@@ -2139,8 +2231,9 @@ function renderTareas(items){
         <div style="font-weight:500;${t.completada?'text-decoration:line-through':''}display:flex;align-items:center;flex-wrap:wrap;gap:4px">
           ${t.prioridad==='alta'?'🔴 ':t.prioridad==='baja'?'🔵 ':''}${t.nombre}${fechaBadge}
         </div>
-        <div style="font-size:11px;color:var(--text3);margin-top:2px">${t.asignadoNombre?'👤 '+t.asignadoNombre:'👥 Todos'} · por ${t.autor||'?'}${t.completada&&t.completadaPor?` · ✅ ${t.completadaPor}`:''}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">${t.asignadoNombre?'👤 '+t.asignadoNombre:'👥 Todos'} · por ${t.autor||'?'}${t.completada&&t.completadaPor?` · ✅ ${t.completadaPor}`:''}${tfInfo(t)}</div>
       </div>
+      ${tfBoton(id,t)}
       <div onclick="borrarTarea('${id}')" style="color:var(--text3);cursor:pointer;font-size:20px;padding:4px">×</div>
     </div>`;
   }).join('');
@@ -2153,11 +2246,15 @@ window.addTarea=async()=>{
   if(asignadoA){const u=await dbG('users/'+asignadoA);asignadoNombre=asignadoA===currentUser.uid?'Yo':(u?(u.name||u.email).split(' ')[0]:'');}
   await db.ref('familias/'+familiaData.id+'/tareas/t_'+Date.now()).set({
     nombre,autor:currentUser.displayName||currentUser.email.split('@')[0],
-    asignadoA,asignadoNombre,prioridad:prio,fechaLimite,completada:false,ts:Date.now()
+    asignadoA,asignadoNombre,prioridad:prio,fechaLimite,completada:false,ts:Date.now(),
+    fotos:T('tarea-fotos').checked||null,repetir:T('tarea-repetir').value||null
   });
-  inp.value='';T('tarea-fecha').value='';inp.focus();
+  inp.value='';T('tarea-fecha').value='';T('tarea-fotos').checked=false;T('tarea-repetir').value='';inp.focus();
 };
 window.completarTarea=async(id,v)=>{
+  const t=tareasData[id]||{};
+  // Con antes y después no se marca a mano: hay que subir las dos fotos
+  if(v&&t.fotos)return showToast(!t.enCurso?'📷 Pulsa Empezar y haz la foto del antes':t.enCurso.uid===currentUser.uid?'📷 Pulsa Terminar y haz la foto del después':'⏳ La está haciendo '+t.enCurso.nombre,3500);
   const update={completada:v};
   if(v){
     // Registrar quién completó y cuándo
@@ -2167,8 +2264,17 @@ window.completarTarea=async(id,v)=>{
   } else {
     update.completadaPor=null;
     update.completadaTs=null;
+    update.histId=null;
   }
-  db.ref('familias/'+familiaData.id+'/tareas/'+id).update(update);
+  await db.ref('familias/'+familiaData.id+'/tareas/'+id).update(update);
+  // Las repetitivas sin foto también dejan rastro; si se desmarca, se quita
+  if(t.repetir&&!t.fotos){
+    if(v){
+      const h='h_'+update.completadaTs;
+      await db.ref(tfRuta('tareasHist/'+h)).set({tareaId:id,nombre:t.nombre,uid:currentUser.uid,quien:update.completadaPor,ts:update.completadaTs});
+      await db.ref(tfRuta('tareas/'+id+'/histId')).set(h);
+    }else if(t.histId)await db.ref(tfRuta('tareasHist/'+t.histId)).remove();
+  }
 };
 window.borrarTarea=id=>db.ref('familias/'+familiaData.id+'/tareas/'+id).remove();
 window.filtrarTareas=f=>{
@@ -2178,6 +2284,226 @@ window.filtrarTareas=f=>{
   });
   renderTareas(tareasData);
 };
+
+// ===== TAREAS: ANTES Y DESPUÉS + HISTÓRICO =====
+// Tarea:     fotos:true · repetir:'diaria'|'semanal' · enCurso:{uid,nombre,ts,antes}
+// Histórico: familias/{id}/tareasHist/h_{ts} (aparte: borrar la tarea no lo borra)
+const TF={modo:null,id:null,medio:null,busy:false,hist:{},ref:null,cb:null,urlTmp:null,sel:0};
+const TF_SEG=30,TF_MB=100;
+function tfFecha(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function tfHora(ts){return new Date(ts).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});}
+function tfDia(ts){return new Date(ts).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function tfRuta(p){return 'familias/'+familiaData.id+'/'+p;}
+async function tfNombre(){const u=await dbG('users/'+currentUser.uid);return (u&&u.name)||currentUser.displayName||'?';}
+// Una tarea repetitiva hecha vuelve a salir al día siguiente (diaria) o el lunes siguiente (semanal)
+function tfToca(t){
+  if(!t||!t.completada||!t.repetir||!t.completadaTs)return false;
+  const ini=new Date();ini.setHours(0,0,0,0);
+  if(t.repetir==='semanal')ini.setDate(ini.getDate()-((ini.getDay()+6)%7));
+  return t.completadaTs<ini.getTime();
+}
+function tfReabrir(items){
+  Object.entries(items||{}).forEach(([id,t])=>{
+    if(!tfToca(t))return;
+    db.ref(tfRuta('tareas/'+id)).transaction(x=>{
+      if(!x)return x;
+      if(!tfToca(x))return;
+      if(x.fechaLimite){
+        const hoyL=tfFecha(new Date()),d=new Date(x.fechaLimite+'T12:00:00');
+        while(tfFecha(d)<hoyL)d.setDate(d.getDate()+(x.repetir==='semanal'?7:1));
+        x.fechaLimite=tfFecha(d);
+      }
+      x.completada=false;x.completadaPor=null;x.completadaTs=null;x.histId=null;
+      return x;
+    }).catch(e=>console.warn('Repetir tarea:',e));
+  });
+}
+function tfInfo(t){
+  let s='';
+  if(t.fotos)s+=' · 📷 Antes y después';
+  if(t.repetir)s+=t.repetir==='semanal'?' · 🔁 Cada semana':' · 🔁 Cada día';
+  if(t.fotos&&t.enCurso&&!t.completada)s+=`<div style="color:var(--accent);font-weight:700;margin-top:2px">⏳ ${ubEsc(t.enCurso.nombre)} · desde las ${tfHora(t.enCurso.ts)}</div>`;
+  return s;
+}
+function tfBoton(id,t){
+  if(!t.fotos||t.completada)return '';
+  if(!t.enCurso)return `<button class="tf-btn" onclick="tfAbrir('${id}','antes')">Empezar</button>`;
+  if(t.enCurso.uid===currentUser.uid)return `<button class="tf-btn fin" onclick="tfAbrir('${id}','despues')">Terminar</button>`;
+  return ubEsPadre()?`<button class="tf-btn sec" onclick="tfCancelar('${id}')">Cancelar</button>`:'';
+}
+
+// ── Captura ──
+window.tfAbrir=(id,modo)=>{
+  const t=tareasData[id];if(!t)return;
+  TF.id=id;TF.modo=modo;tfLimpiar();
+  T('tf-titulo').textContent=t.nombre;
+  T('tf-paso').textContent=modo==='antes'?'Primero, el antes':'Ahora, el después';
+  T('tf-ayuda').textContent=modo==='antes'?'Haz una foto o un vídeo de cómo está ahora.':'Hazlo desde el mismo sitio para comparar bien.';
+  T('tf-ref').innerHTML=modo==='despues'&&t.enCurso?`<div class="tf-et a">Antes</div>${tfMini(t.enCurso.antes)}`:'';
+  T('tf-ref').style.display=modo==='despues'?'block':'none';
+  T('tf-ok').textContent=modo==='antes'?'Guardar y empezar':'Terminar tarea';
+  T('tf-cancelar-tarea').style.display=modo==='despues'?'block':'none';
+  T('modal-tf').classList.add('show');
+};
+function tfLimpiar(){
+  if(TF.urlTmp)URL.revokeObjectURL(TF.urlTmp);
+  TF.urlTmp=null;TF.medio=null;TF.sel++;
+  T('tf-prev').innerHTML='';T('tf-prev').style.display='none';
+  T('tf-botones').style.display='grid';T('tf-hecho').style.display='none';
+  ['tf-in-foto','tf-in-video','tf-in-gal'].forEach(i=>T(i).value='');
+}
+window.tfRepetir=()=>{if(!TF.busy)tfLimpiar();};
+window.tfCerrar=()=>{if(TF.busy)return;tfLimpiar();T('modal-tf').classList.remove('show');};
+function tfDuracion(url){
+  return new Promise(res=>{
+    const v=document.createElement('video');v.preload='metadata';v.muted=true;v.playsInline=true;
+    const fin=d=>{clearTimeout(k);v.onloadedmetadata=v.onerror=null;v.removeAttribute('src');res(d);};
+    const k=setTimeout(()=>fin(null),6000);
+    v.onloadedmetadata=()=>fin(isFinite(v.duration)?v.duration:null);v.onerror=()=>fin(null);v.src=url;
+  });
+}
+window.tfElegir=async inp=>{
+  const f=inp.files[0];if(!f)return;
+  const video=f.type.startsWith('video/');
+  if(!video&&!f.type.startsWith('image/')){inp.value='';return showToast('Elige una foto o un vídeo');}
+  if(video&&f.size>TF_MB*1048576){inp.value='';return showToast('El vídeo pesa demasiado. Grábalo más corto',3500);}
+  tfLimpiar();const n=TF.sel,url=URL.createObjectURL(f);
+  if(video){
+    const d=await tfDuracion(url);
+    if(n!==TF.sel){URL.revokeObjectURL(url);return;}
+    if(d&&d>TF_SEG+1){URL.revokeObjectURL(url);return showToast('Máximo '+TF_SEG+' segundos. Este dura '+Math.round(d)+' s',3500);}
+  }
+  TF.urlTmp=url;TF.medio={file:f,tipo:video?'video':'foto'};
+  T('tf-prev').innerHTML=video?`<video src="${url}" controls playsinline muted></video>`:`<img src="${url}" alt="Vista previa">`;
+  T('tf-prev').style.display='block';T('tf-botones').style.display='none';T('tf-hecho').style.display='block';
+};
+// Reduce la foto a 1600 px. Si el navegador no puede leerla, sube la original
+function tfReducir(file){
+  return new Promise(res=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+      c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      c.toBlob(b=>res(b||file),'image/jpeg',.82);
+    };
+    im.onerror=()=>{URL.revokeObjectURL(u);res(file);};im.src=u;
+  });
+}
+async function tfSubir(m){
+  const video=m.tipo==='video',cuerpo=video?m.file:await tfReducir(m.file);
+  const fd=new FormData();fd.append('file',cuerpo);fd.append('upload_preset',CL_PRESET);
+  const d=await new Promise((res,rej)=>{
+    const x=new XMLHttpRequest();x.open('POST',`https://api.cloudinary.com/v1_1/${CL_CLOUD}/${video?'video':'image'}/upload`);
+    x.upload.onprogress=e=>{if(e.lengthComputable)T('tf-ok').textContent='Subiendo '+Math.round(e.loaded/e.total*100)+' %';};
+    x.onload=()=>{let j={};try{j=JSON.parse(x.responseText);}catch(e){}
+      if(x.status>=200&&x.status<300&&j.secure_url)res(j);else rej(new Error((j.error&&j.error.message)||'No se pudo subir'));};
+    x.onerror=()=>rej(new Error('Sin conexión. Inténtalo otra vez'));x.send(fd);
+  });
+  if(video&&d.duration>TF_SEG+1)throw new Error('El vídeo dura más de '+TF_SEG+' segundos');
+  return {url:d.secure_url,tipo:m.tipo};
+}
+window.tfGuardar=async()=>{
+  if(TF.busy||!TF.medio)return;
+  TF.busy=true;const ok=T('tf-ok'),txt=ok.textContent,id=TF.id,modo=TF.modo;ok.disabled=true;
+  let bien=false;
+  try{
+    const antes=await dbG(tfRuta('tareas/'+id));
+    if(!antes)throw new Error('Esta tarea ya no existe');
+    if(antes.completada)throw new Error('Esta tarea ya está hecha');
+    if(modo==='antes'&&antes.enCurso)throw new Error(antes.enCurso.nombre+' ya la ha empezado');
+    if(modo==='despues'&&(!antes.enCurso||antes.enCurso.uid!==currentUser.uid))throw new Error('Esta tarea ya no la tienes empezada');
+    const nombre=await tfNombre(),medio=await tfSubir(TF.medio);
+    if(modo==='antes'){
+      const r=await db.ref(tfRuta('tareas/'+id)).transaction(t=>{
+        if(!t)return t;
+        if(t.enCurso||t.completada)return;
+        t.enCurso={uid:currentUser.uid,nombre,ts:Date.now(),antes:medio};return t;
+      });
+      if(!r.committed||!r.snapshot.val())throw new Error('Otra persona ya la ha empezado');
+      showToast('⏳ Tarea empezada');
+    }else{
+      const t=await dbG(tfRuta('tareas/'+id));
+      if(!t||!t.enCurso||t.enCurso.uid!==currentUser.uid)throw new Error('Esta tarea ya no la tienes empezada');
+      const ts=Date.now(),h='h_'+ts,u={};
+      u['tareasHist/'+h]={tareaId:id,nombre:t.nombre,uid:currentUser.uid,quien:nombre,inicioTs:t.enCurso.ts,ts,antes:t.enCurso.antes,despues:medio};
+      u['tareas/'+id+'/completada']=true;u['tareas/'+id+'/completadaPor']=nombre;u['tareas/'+id+'/completadaTs']=ts;
+      u['tareas/'+id+'/enCurso']=null;
+      await db.ref('familias/'+familiaData.id).update(u);
+      showToast('✅ Guardada en el histórico');
+    }
+    bien=true;
+  }catch(e){showToast('❌ '+(e.code==='PERMISSION_DENIED'?'Firebase no deja guardar. Revisa las reglas':e.message),4000);}
+  TF.busy=false;ok.disabled=false;ok.textContent=txt;
+  if(bien)tfCerrar();
+};
+window.tfCancelar=async id=>{
+  if(TF.busy||!confirm('¿Cancelar esta tarea empezada? Se quitará el antes y volverá a quedar pendiente.'))return;
+  try{await db.ref(tfRuta('tareas/'+id+'/enCurso')).remove();tfCerrar();showToast('Tarea pendiente otra vez');}
+  catch(e){showToast('Error: '+e.message);}
+};
+window.tfCancelarActual=()=>tfCancelar(TF.id);
+
+// ── Fotos y vídeos ──
+// Cloudinary convierte el vídeo a MP4: los .mov del iPhone no se ven en muchos Android
+function tfUrl(m,w){
+  const v=m.tipo==='video';
+  return m.url.replace('/upload/','/upload/'+(v?'f_mp4,vc_h264,w_720,c_limit/':'f_auto,q_auto,w_'+(w||1200)+',c_limit/')).replace(v?/\.\w+$/:/$^/,'.mp4');
+}
+function tfPoster(m,w){return m.url.replace('/upload/','/upload/so_0,w_'+(w||600)+',c_limit/').replace(/\.\w+$/,'.jpg');}
+function tfMini(m){
+  if(!m)return '';
+  return `<img loading="lazy" alt="" src="${ubEsc(m.tipo==='video'?tfPoster(m,500):tfUrl(m,500))}">${m.tipo==='video'?'<span class="tf-play">▶</span>':''}`;
+}
+
+// ── Histórico ──
+window.abrirTareasHist=()=>{
+  showScreen('tareas-hist');
+  if(!familiaData||TF.ref)return;
+  TF.ref=db.ref(tfRuta('tareasHist')).limitToLast(400);
+  TF.cb=TF.ref.on('value',s=>{TF.hist=s.val()||{};tfFiltros();renderTareasHist();},e=>{TF.ref=null;showToast('No se puede leer el histórico. Revisa las reglas de Firebase',4000);});
+};
+function tfParar(){if(TF.ref)TF.ref.off('value',TF.cb);TF.ref=null;TF.hist={};}
+function tfFiltros(){
+  const es=Object.values(TF.hist),pon=(id,todos,ops)=>{
+    const s=T(id),v=s.value;s.innerHTML=`<option value="">${todos}</option>`+ops.map(([a,b])=>`<option value="${ubEsc(a)}">${ubEsc(b)}</option>`).join('');
+    s.value=ops.some(o=>o[0]===v)?v:'';
+  };
+  const per={},mes={};es.forEach(e=>{per[e.uid]=e.quien;const d=new Date(e.ts);mes[tfFecha(d).slice(0,7)]=d.toLocaleDateString('es-ES',{month:'long',year:'numeric'});});
+  pon('th-quien','👥 Todos',Object.entries(per));
+  pon('th-tarea','✅ Tareas',[...new Set(es.map(e=>e.nombre))].sort().map(n=>[n,n]));
+  pon('th-mes','📅 Meses',Object.entries(mes).sort((a,b)=>b[0].localeCompare(a[0])));
+}
+window.renderTareasHist=()=>{
+  const q=T('th-quien').value,n=T('th-tarea').value,m=T('th-mes').value;
+  const es=Object.entries(TF.hist).filter(([,e])=>(!q||e.uid===q)&&(!n||e.nombre===n)&&(!m||tfFecha(new Date(e.ts)).startsWith(m))).sort((a,b)=>b[1].ts-a[1].ts);
+  T('th-empty').style.display=es.length?'none':'block';
+  T('th-total').textContent=es.length?es.length+(es.length===1?' tarea hecha':' tareas hechas'):'';
+  T('th-lista').innerHTML=es.map(([id,e])=>`<div class="tf-card" ${e.antes?`onclick="tfVer('${id}')"`:''}>
+    ${e.antes&&e.despues?`<div class="tf-duo"><div><div class="tf-et a">Antes</div>${tfMini(e.antes)}</div><div><div class="tf-et d">Después</div>${tfMini(e.despues)}</div></div>`:''}
+    <div class="tf-pie"><div style="flex:1;min-width:0"><div style="font-weight:700">${ubEsc(e.nombre)}</div>
+    <div style="font-size:13px;color:var(--text2);margin-top:2px">👤 ${ubEsc(e.quien)} · ${tfDia(e.ts)}, ${tfHora(e.ts)}</div></div>
+    ${ubEsPadre()?`<button class="tf-x" aria-label="Borrar del histórico" onclick="event.stopPropagation();tfBorrarHist('${id}')">×</button>`:''}</div></div>`).join('');
+};
+window.tfBorrarHist=id=>{
+  if(!ubEsPadre()||!confirm('¿Borrar esta entrada del histórico?'))return;
+  db.ref(tfRuta('tareasHist/'+id)).remove().catch(e=>showToast('Error: '+e.message));
+};
+window.tfVer=id=>{
+  const e=TF.hist[id];if(!e||!e.antes||!e.despues)return;
+  const fotos=e.antes.tipo==='foto'&&e.despues.tipo==='foto';
+  const med=x=>x.tipo==='video'?`<video controls playsinline preload="none" poster="${ubEsc(tfPoster(x,900))}" src="${ubEsc(tfUrl(x))}"></video>`:`<img src="${ubEsc(tfUrl(x))}" alt="">`;
+  T('tfv-titulo').textContent=e.nombre;
+  T('tfv-medios').innerHTML=fotos?`<div class="tf-comp"><img src="${ubEsc(tfUrl(e.despues))}" alt="Después"><img id="tfv-antes" src="${ubEsc(tfUrl(e.antes))}" alt="Antes"><div id="tfv-raya"></div><div class="tf-et a">Antes</div><div class="tf-et d der">Después</div></div>
+    <label style="display:block;font-size:13px;color:var(--text2);margin-top:10px">Desliza para comparar<input type="range" min="0" max="100" value="50" oninput="tfMover(this.value)" style="width:100%;height:40px;accent-color:var(--accent)"></label>`
+    :`<div class="tf-uno"><div class="tf-et a">Antes</div>${med(e.antes)}</div><div class="tf-uno"><div class="tf-et d">Después</div>${med(e.despues)}</div>`;
+  T('tfv-datos').innerHTML=[['Quién',e.quien],['Día',tfDia(e.ts)],['Hora','De '+tfHora(e.inicioTs)+' a '+tfHora(e.ts)+(tfFecha(new Date(e.inicioTs))!==tfFecha(new Date(e.ts))?' (empezada el '+new Date(e.inicioTs).toLocaleDateString('es-ES')+')':'')]]
+    .map(([a,b])=>`<div class="tf-dato"><span>${a}</span><b>${ubEsc(b)}</b></div>`).join('');
+  if(fotos)tfMover(50);
+  T('modal-tfv').classList.add('show');
+};
+window.tfMover=v=>{T('tfv-antes').style.clipPath=`inset(0 ${100-v}% 0 0)`;T('tfv-raya').style.left=v+'%';};
+window.tfCerrarVer=()=>{T('modal-tfv').classList.remove('show');T('tfv-medios').innerHTML='';};
 
 // ── UBICACIÓN FAMILIAR (OwnTracks → Raspberry → Firebase) ──
 const UB={map:null,leaf:null,tab:'mapa',actual:{},zonas:{},nombres:{},marcas:{},halos:{},capaZonas:null,capaHalo:null,capaHist:null,lAct:null,lZon:null,modoZona:false,tmpCirc:null,timer:null};
@@ -3719,6 +4045,8 @@ window.abrirEditarTarea=async id=>{
   T('edit-tarea-nombre').value=snap.nombre||'';
   T('edit-tarea-prioridad').value=snap.prioridad||'normal';
   T('edit-tarea-fecha').value=snap.fechaLimite||'';
+  T('edit-tarea-repetir').value=snap.repetir||'';
+  T('edit-tarea-fotos').checked=!!snap.fotos;
   const sel=T('edit-tarea-asignado');
   sel.innerHTML='<option value="">👥 Todos</option>';
   for(const uid of Object.keys(familiaData.miembros||{})){
@@ -3741,7 +4069,9 @@ window.guardarEdicionTarea=async()=>{
     if(asignadoA){const u=await dbG('users/'+asignadoA);asignadoNombre=asignadoA===currentUser.uid?'Yo':(u?(u.name||u.email).split(' ')[0]:'');}
     await db.ref('familias/'+familiaData.id+'/tareas/'+id).update({
       nombre,prioridad:T('edit-tarea-prioridad').value,
-      asignadoA,asignadoNombre,fechaLimite:T('edit-tarea-fecha').value||null
+      asignadoA,asignadoNombre,fechaLimite:T('edit-tarea-fecha').value||null,
+      repetir:T('edit-tarea-repetir').value||null,fotos:T('edit-tarea-fotos').checked||null,
+      ...(T('edit-tarea-fotos').checked?{}:{enCurso:null})
     });
     T('modal-editar-tarea').classList.remove('show');
     hideLoading();showToast('✅ Tarea actualizada');
